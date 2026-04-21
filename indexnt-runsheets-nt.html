@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AS NT Runs">
+<meta name="theme-color" content="#1E3A5F">
+<title>Autosmart NT Run Sheets</title>
+<style>
+:root{
+  --navy:#1E3A5F;--navy-lt:#2C5282;
+  --green:#1A8C5E;--green-lt:#EAF7F1;--green-dk:#126644;
+  --amber:#9A6B0A;--amber-lt:#FEF3C7;
+  --red:#B91C1C;--red-lt:#FEE2E2;
+  --blue:#1D4ED8;--blue-lt:#EFF6FF;
+  --purple:#5B21B6;--purple-lt:#EDE9FE;
+  --ink:#111827;--ink2:#374151;--ink3:#6B7280;--ink4:#9CA3AF;
+  --bg:#F3F4F6;--card:#FFFFFF;--card2:#F9FAFB;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --rad:12px;--rad-sm:8px;
+  --f:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
+  --m:ui-monospace,'SF Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:var(--f);color:var(--ink)}
+body{display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.celebrate{position:fixed;inset:0;z-index:1000;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}
+.celebrate.show{opacity:1;pointer-events:all}
+.cel-inner{background:rgba(17,24,39,0.93);border-radius:20px;padding:1.75rem 2.25rem;text-align:center;transform:scale(.6);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.celebrate.show .cel-inner{transform:scale(1)}
+.cel-emoji{font-size:58px;display:block;margin-bottom:.45rem;animation:cel-b .65s ease infinite alternate}
+.cel-title{font-size:22px;font-weight:700;color:white;margin-bottom:.25rem;letter-spacing:-.3px}
+.cel-sub{font-size:13px;color:rgba(255,255,255,0.6)}
+@keyframes cel-b{from{transform:scale(1)}to{transform:scale(1.12)}}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.cp{position:absolute;top:-12px;animation:cp-fall linear forwards}
+@keyframes cp-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:0}}
+.hdr{background:var(--navy);padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;position:sticky;top:0;z-index:200}
+.hdr-r1{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.logo-img{height:24px;width:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.hdr-tag{font-size:10px;font-family:var(--m);color:rgba(255,255,255,.5);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+.rep-sel{font-size:13px;font-family:var(--f);font-weight:600;padding:5px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:white;cursor:pointer;-webkit-appearance:none}
+.rep-sel option{background:var(--navy);color:white}
+.hdr-r2{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+.week-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border-radius:20px;padding:3px 10px;border:1px solid rgba(255,255,255,.15)}
+.wp-lbl{font-size:10px;font-family:var(--m);color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px}
+.wp-div{width:1px;height:9px;background:rgba(255,255,255,.2)}
+.wp-val{font-size:11px;font-weight:700;color:white;font-family:var(--m);letter-spacing:.3px}
+.loc-row{display:flex;align-items:center;gap:5px}
+.loc-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0}
+.loc-dot.on{background:#6EE7B7;animation:ldot 2s infinite}
+@keyframes ldot{0%,100%{opacity:1}50%{opacity:.3}}
+.loc-lbl{font-size:10px;font-family:var(--m);color:rgba(255,255,255,.4)}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:.4rem}
+.kpi{background:rgba(255,255,255,.08);border-radius:7px;padding:6px 4px;text-align:center;border:1px solid rgba(255,255,255,.06)}
+.kl{font-size:8px;font-family:var(--m);text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.4);margin-bottom:2px}
+.kv{font-size:15px;font-weight:700;color:white;line-height:1}
+.kv.g{color:#6EE7B7}.kv.a{color:#FCD34D}.kv.b{color:#93C5FD}
+.prog{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:var(--green);transition:width .4s}
+.prog-lbl{font-size:9px;font-family:var(--m);color:rgba(255,255,255,.3);margin-top:3px;text-align:right}
+.day-nav{background:var(--card);border-bottom:1px solid var(--border);padding:.45rem .7rem;display:flex;align-items:stretch;gap:4px}
+.day-nav-btn{width:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:var(--rad-sm);border:1px solid var(--border2);background:transparent;cursor:pointer;font-size:14px;color:var(--ink3);-webkit-appearance:none;font-family:var(--f)}
+.day-nav-btn:active{background:var(--bg)}
+.day-chips{display:flex;gap:4px;flex:1;overflow:hidden}
+.day-chip{flex:1;min-width:0;text-align:center;padding:8px 4px;border-radius:var(--rad-sm);border:1px solid var(--border2);cursor:pointer;-webkit-user-select:none;background:transparent;transition:all .15s}
+.day-chip:active{transform:scale(.96)}
+.day-chip.act{background:var(--navy);border-color:var(--navy)}
+.day-chip.act .dc-day,.day-chip.act .dc-area,.day-chip.act .dc-date,.day-chip.act .dc-wk{color:white}
+.day-chip.act .dc-area{opacity:.75}
+.day-chip.act .dc-date,.day-chip.act .dc-wk{opacity:.55}
+.dc-day{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.dc-area{font-size:10px;color:var(--ink2);margin-top:1px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-date{font-size:9px;font-family:var(--m);color:var(--ink3);margin-top:2px}
+.dc-wk{font-size:9px;font-family:var(--m);color:var(--navy);margin-top:1px;font-weight:700}
+.day-chip.today .dc-day{color:var(--green)}
+.day-chip.today.act .dc-day{color:#6EE7B7}
+.sched-btn{font-size:11px;font-weight:600;color:var(--ink3);padding:6px 8px;border-radius:var(--rad-sm);border:1px solid var(--border2);cursor:pointer;white-space:nowrap;background:transparent;-webkit-appearance:none;font-family:var(--f);align-self:center;flex-shrink:0}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);padding:.4rem .7rem;gap:4px}
+.tab{font-size:12px;font-weight:600;padding:7px 0;border-radius:var(--rad-sm);border:1px solid var(--border2);background:transparent;color:var(--ink3);cursor:pointer;-webkit-appearance:none;flex:1;text-align:center;font-family:var(--f)}
+.tab:active{transform:scale(.96)}
+.tab.act{background:var(--navy);color:white;border-color:var(--navy)}
+.main{flex:1;overflow-y:auto;padding:.7rem}
+.panel{display:none}.panel.act{display:block}
+.ca-banner{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--rad-sm);padding:.5rem .8rem;margin-bottom:.55rem;font-size:12px;color:#92400E;display:flex;align-items:flex-start;gap:6px;line-height:1.5;font-weight:600}
+.prep-banner{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--rad-sm);padding:.5rem .8rem;margin-bottom:.55rem;font-size:12px;color:#1E3A8A;line-height:1.5;font-weight:500}
+.ro-banner{background:var(--blue-lt);border:1px solid #BFDBFE;border-radius:var(--rad-sm);padding:.5rem .8rem;font-size:12px;color:var(--blue);margin-bottom:.55rem;font-weight:600}
+.stop-list{display:flex;flex-direction:column;gap:6px;margin-bottom:.7rem}
+.sc{background:var(--card);border-radius:var(--rad);border:1px solid var(--border);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.sc.done{border-color:var(--green);border-width:1.5px}
+.sc.flagged{border-color:var(--red)}
+.sc.skipped .sh{opacity:.5}.sc.skipped .sdet{opacity:1}
+.sc.ca-stop{border-left:3px solid #F59E0B}
+.sc.open{border-color:var(--navy);box-shadow:0 2px 12px rgba(30,58,95,.12)}
+.sh{display:flex;align-items:center;gap:9px;padding:.7rem .85rem;cursor:pointer;-webkit-user-select:none;min-height:60px;transition:background .1s}
+.sh:active{background:var(--bg)}
+.sc.open .sh{background:var(--navy);border-radius:var(--rad) var(--rad) 0 0}
+.sc.open .sh .sname{color:white}
+.sc.open .sh .sarea{color:rgba(255,255,255,.65)}
+.sc.open .sh .stime{color:#6EE7B7}
+.sc.open .sh .chev{color:rgba(255,255,255,.6)}
+.snum{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink3);font-family:var(--m)}
+.snum.done{background:var(--green);color:white}
+.snum.fl{background:var(--red);color:white}
+.sc.open .sh .snum{background:rgba(255,255,255,.15);color:white}
+.sc.open .sh .snum.done{background:var(--green)}
+.drag-h{color:var(--ink4);font-size:15px;cursor:grab;flex-shrink:0;padding:0 2px;touch-action:none}
+.sc.open .sh .drag-h{color:rgba(255,255,255,.4)}
+.si{flex:1;min-width:0}
+.sname{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.sarea{font-size:12px;color:var(--ink2);margin-top:2px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stime{font-size:10px;color:var(--green);font-family:var(--m);margin-top:2px;font-weight:600}
+.sbdg{display:flex;gap:3px;flex-wrap:wrap;flex-shrink:0;max-width:135px;justify-content:flex-end}
+.bdg{font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;white-space:nowrap;letter-spacing:-.1px}
+.b-cust{background:#EDE9FE;color:var(--purple)}
+.b-pros{background:var(--amber-lt);color:var(--amber)}
+.b-cod{background:var(--red-lt);color:var(--red)}
+.b-pq{background:var(--blue-lt);color:var(--blue)}
+.bsold{background:var(--green);color:white}
+.bq{background:var(--blue-lt);color:var(--blue)}
+.bdemo{background:var(--amber-lt);color:var(--amber)}
+.bna{background:var(--red-lt);color:var(--red)}
+.bsk{background:var(--bg);color:var(--ink3)}
+.bfl{background:var(--red-lt);color:var(--red)}
+.bca{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.chev{font-size:10px;color:var(--ink4);transition:transform .15s;flex-shrink:0;margin-left:2px}
+.sdet{display:none;border-top:1px solid var(--border);padding:.8rem .85rem;background:var(--card2)}
+.sdet.op{display:block}
+.arrive-wrap{background:var(--green-lt);border:1.5px solid #86EFAC;border-radius:var(--rad);padding:.85rem;margin-bottom:.7rem}
+.aw-title{font-size:14px;font-weight:700;color:var(--green-dk);margin-bottom:.2rem}
+.aw-sub{font-size:12px;color:var(--green-dk);opacity:.75;margin-bottom:.6rem;line-height:1.5}
+.aw-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn-here{padding:11px;border-radius:var(--rad-sm);border:none;background:var(--green);color:white;font-size:13px;font-weight:700;font-family:var(--f);cursor:pointer}
+.btn-here:active{transform:scale(.97)}
+.btn-nhere{padding:11px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:white;color:var(--ink2);font-size:13px;font-weight:600;font-family:var(--f);cursor:pointer}
+.cst{display:flex;background:var(--bg);border-radius:var(--rad-sm);padding:3px;gap:2px;margin-bottom:.7rem;border:1px solid var(--border)}
+.cst-o{flex:1;text-align:center;padding:7px 3px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;-webkit-user-select:none;color:var(--ink3);font-family:var(--f)}
+.on-cust{background:var(--purple-lt);color:var(--purple)}
+.on-pros{background:var(--amber-lt);color:var(--amber)}
+.on-cod{background:var(--red-lt);color:var(--red)}
+.on-pq{background:var(--blue-lt);color:var(--blue)}
+.ep{background:var(--bg);border-radius:var(--rad-sm);padding:.7rem;margin-bottom:.7rem;border:1px solid var(--border2)}
+.ep-hdr{font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:.5rem;font-family:var(--m);text-transform:uppercase;letter-spacing:.3px;display:flex;align-items:center;justify-content:space-between}
+.ep-x{font-size:16px;cursor:pointer;color:var(--ink3)}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.55rem}
+.ef{display:flex;flex-direction:column;gap:3px}
+.ef.full{grid-column:1/-1}
+.flbl{font-size:10px;color:var(--ink4);font-family:var(--m);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.ef input{font-size:14px;padding:8px 10px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:white;color:var(--ink);width:100%;-webkit-appearance:none;font-family:var(--f)}
+.ef input:focus{outline:none;border-color:var(--navy)}
+.cyc-btns{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:.55rem}
+.cyb{font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;border:1px solid var(--border2);background:white;color:var(--ink2);cursor:pointer;font-family:var(--f)}
+.cyb.on{background:var(--navy);color:white;border-color:var(--navy)}
+.ep-save{width:100%;padding:10px;border-radius:var(--rad-sm);border:none;background:var(--navy);color:white;font-size:13px;font-weight:700;font-family:var(--f);cursor:pointer}
+.cl{display:flex;gap:5px;margin-bottom:.7rem;flex-wrap:wrap}
+.clk{font-size:13px;font-weight:600;padding:8px 12px;border-radius:var(--rad-sm);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.clk.ph{background:var(--green-lt);color:var(--green-dk);border:1px solid #86EFAC}
+.clk:active{transform:scale(.96)}
+.edit-btn{font-size:11px;font-weight:600;padding:5px 9px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:var(--bg);color:var(--ink3);cursor:pointer;-webkit-appearance:none;font-family:var(--f)}
+.roster-tag{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border-radius:20px;padding:4px 10px;margin-bottom:.7rem;border:1px solid var(--border2)}
+.rt-text{font-size:11px;font-weight:600;color:var(--ink2);font-family:var(--m)}
+.bg-note{font-size:12px;color:var(--ink2);background:var(--bg);border-radius:var(--rad-sm);padding:8px 10px;margin-bottom:.7rem;line-height:1.55;font-weight:500}
+.bg-note.ca{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.orow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.7rem}
+.ob{font-size:12px;font-family:var(--f);font-weight:700;padding:9px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--ink2);cursor:pointer;-webkit-appearance:none}
+.ob:active{transform:scale(.93)}
+.ob.as{background:var(--green);color:white;border-color:var(--green)}
+.ob.aq{background:var(--blue);color:white;border-color:var(--blue)}
+.ob.ad{background:var(--amber);color:white;border-color:var(--amber)}
+.ob.at{background:var(--purple);color:white;border-color:var(--purple)}
+.ob.an{background:var(--red-lt);color:var(--red);border-color:var(--red)}
+.ob.ask{background:var(--bg);color:var(--ink3)}
+.skip-box{background:var(--red-lt);border:1px solid #FECACA;border-radius:var(--rad-sm);padding:.6rem .8rem;margin-bottom:.7rem;display:none}
+.skip-box.show{display:block}
+.skip-title{font-size:11px;font-weight:700;color:var(--red);margin-bottom:.35rem}
+.skip-pills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:.45rem}
+.skp{font-size:11px;font-weight:600;padding:6px 10px;border-radius:20px;border:1px solid rgba(185,28,28,.2);background:white;color:var(--red);cursor:pointer;font-family:var(--f)}
+.skp.on{background:var(--red);color:white}
+.skip-ta{width:100%;font-size:13px;font-family:var(--f);padding:7px 9px;border-radius:var(--rad-sm);border:1px solid rgba(185,28,28,.2);background:white;color:var(--ink);resize:none;min-height:48px;line-height:1.5}
+.skip-ta:focus{outline:none;border-color:var(--red)}
+.ng{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.7rem}
+.ng textarea,.eod-grid textarea{font-size:14px;font-family:var(--f);padding:8px 10px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:white;color:var(--ink);resize:vertical;min-height:54px;line-height:1.5;width:100%}
+.ng textarea:focus,.eod-grid textarea:focus{outline:none;border-color:var(--navy)}
+.ref-box{background:var(--bg);border-radius:var(--rad-sm);padding:.5rem .7rem;margin-bottom:.7rem;border:1px solid var(--border2)}
+.ref-t{font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:.3rem;display:flex;align-items:center;gap:5px}
+.ref-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex-shrink:0}
+.ref-box textarea{font-size:13px;font-family:var(--f);padding:7px 9px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:white;color:var(--ink);resize:vertical;min-height:38px;line-height:1.5;width:100%}
+.ar{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.oi{width:86px;font-size:14px;font-family:var(--m);padding:8px 9px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:white;color:var(--ink);font-weight:600}
+.oi:focus{outline:none;border-color:var(--navy)}
+.fbtn{font-size:12px;font-family:var(--f);font-weight:700;padding:8px 12px;border-radius:var(--rad-sm);border:1px solid var(--red);background:var(--red-lt);color:var(--red);cursor:pointer;-webkit-appearance:none;margin-left:auto}
+.fbtn.act{background:var(--red);color:white}
+.add-stop-btn{width:100%;padding:10px;border-radius:var(--rad-sm);border:1px dashed var(--border2);background:transparent;color:var(--ink3);font-size:13px;font-family:var(--f);cursor:pointer;margin-bottom:.6rem;font-weight:600}
+.add-stop-btn:active{background:var(--green-lt);border-color:var(--green);color:var(--green-dk)}
+.eod{background:var(--card);border-radius:var(--rad);border:1px solid var(--border);padding:1rem;margin-bottom:.7rem}
+.eod-title{font-size:10px;font-family:var(--m);text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:.6rem;font-weight:700}
+.eod-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.6rem}
+.sbtn{width:100%;padding:12px;border-radius:var(--rad-sm);border:none;background:var(--navy);color:white;font-size:14px;font-weight:700;font-family:var(--f);cursor:pointer}
+.lb-cards{display:flex;flex-direction:column;gap:9px}
+.lb-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:.85rem 1rem;position:relative;overflow:hidden}
+.lb-card.me{border-color:var(--navy);border-width:1.5px}
+.lb-rank{position:absolute;top:0;right:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border-radius:0 var(--rad) 0 var(--rad)}
+.rk1{background:var(--amber-lt);color:var(--amber)}.rk2{background:var(--bg);color:var(--ink3)}
+.lb-name{font-size:15px;font-weight:700;margin-bottom:1px;letter-spacing:-.2px;color:var(--ink)}
+.lb-area{font-size:10px;color:var(--ink3);font-family:var(--m);margin-bottom:.5rem;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.lb-bars{display:flex;flex-direction:column;gap:5px}
+.lb-br{display:flex;align-items:center;gap:7px}
+.lb-bl{font-size:9px;color:var(--ink3);font-family:var(--m);width:36px;text-transform:uppercase;font-weight:700}
+.lb-bt{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.lb-bf{height:100%;border-radius:3px;transition:width .5s}
+.lb-bv{font-size:10px;font-family:var(--m);color:var(--ink2);min-width:18px;text-align:right;font-weight:700}
+.lb-tot{font-size:11px;color:var(--ink2);margin-top:.4rem;font-family:var(--m)}
+.lb-tot strong{color:var(--ink);font-weight:700}
+.msg-list{display:flex;flex-direction:column;gap:6px;margin-bottom:.55rem}
+.msg-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:.6rem .8rem}
+.msg-card.lead{border-color:#F59E0B}
+.msg-hdr{display:flex;align-items:center;gap:6px;margin-bottom:.2rem}
+.msg-from{font-size:13px;font-weight:700;color:var(--ink)}
+.msg-time{font-size:10px;color:var(--ink3);font-family:var(--m);font-weight:600}
+.msg-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--amber-lt);color:var(--amber)}
+.msg-body{font-size:13px;color:var(--ink2);line-height:1.5;font-weight:500}
+.msg-compose{display:grid;grid-template-columns:1fr auto;gap:6px}
+.msg-compose textarea{font-size:14px;font-family:var(--f);padding:8px 10px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:var(--bg);color:var(--ink);resize:none;height:54px;line-height:1.5}
+.msg-compose textarea:focus{outline:none;border-color:var(--navy)}
+.msg-acts{display:flex;flex-direction:column;gap:4px}
+.msb{font-size:11px;font-family:var(--f);font-weight:700;padding:8px 10px;border-radius:var(--rad-sm);border:none;background:var(--navy);color:white;cursor:pointer}
+.mlb{font-size:11px;font-family:var(--f);font-weight:700;padding:8px 10px;border-radius:var(--rad-sm);border:1px solid #F59E0B;background:var(--amber-lt);color:var(--amber);cursor:pointer}
+.week-block{margin-bottom:.9rem}
+.week-lbl{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:.4rem;letter-spacing:-.2px;font-family:var(--m)}
+.sched-days{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.sched-day{background:var(--card);border-radius:var(--rad-sm);border:1px solid var(--border);padding:8px 5px;text-align:center;cursor:pointer;-webkit-user-select:none}
+.sched-day:active{transform:scale(.95)}
+.sched-day.act{background:var(--navy);border-color:var(--navy)}
+.sched-day.act .sd-name{color:white}.sched-day.act .sd-area{color:rgba(255,255,255,.55)}
+.sched-day.td{border-color:var(--green)}.sched-day.td .sd-name{color:var(--green)}
+.sd-name{font-size:12px;font-weight:700;color:var(--ink)}
+.sd-area{font-size:9px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.modw{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;overflow-y:auto;padding:1rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+.modw.op{display:block}
+.mod{background:var(--card);border-radius:16px;padding:1.2rem;width:100%;max-width:500px;margin:0 auto}
+.mod-title{font-size:16px;font-weight:700;margin-bottom:.85rem;display:flex;align-items:center;justify-content:space-between;letter-spacing:-.3px;color:var(--ink)}
+.mod-x{font-size:22px;cursor:pointer;color:var(--ink3);line-height:1}
+.mf{margin-bottom:.65rem}
+.mf label{font-size:10px;font-family:var(--m);text-transform:uppercase;letter-spacing:.4px;color:var(--ink3);display:block;margin-bottom:4px;font-weight:700}
+.mf input,.mf select{width:100%;font-size:14px;font-family:var(--f);padding:9px 10px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:var(--bg);color:var(--ink);-webkit-appearance:none}
+.mf input:focus,.mf select:focus{outline:none;border-color:var(--navy)}
+.mbtns{display:flex;gap:7px;justify-content:flex-end;margin-top:.85rem}
+.btn-c{font-size:13px;font-family:var(--f);padding:8px 14px;border-radius:var(--rad-sm);border:1px solid var(--border2);background:transparent;color:var(--ink2);cursor:pointer;font-weight:600}
+.btn-a{font-size:13px;font-family:var(--f);font-weight:700;padding:8px 14px;border-radius:var(--rad-sm);border:none;background:var(--navy);color:white;cursor:pointer}
+.inst{background:var(--navy);color:white;padding:.6rem 1rem;font-size:12px;text-align:center;display:none;font-weight:600}
+.inst.vis{display:block}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--ink3);font-size:13px;line-height:1.7;font-weight:500}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(65px);background:var(--ink);color:white;font-size:12px;font-weight:700;padding:9px 16px;border-radius:20px;z-index:998;transition:transform .22s;white-space:nowrap;font-family:var(--f)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:380px){.kpi-row{grid-template-columns:repeat(3,1fr)}.kpi-row .kpi:nth-child(n+4){display:none}.ng,.eod-grid,.ep-grid,.aw-btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="celebrate" id="celebrate" onclick="hideCel()">
+  <div class="cel-inner">
+    <span class="cel-emoji" id="celEmoji">🔥</span>
+    <div class="cel-title" id="celTitle">Sale!</div>
+    <div class="cel-sub" id="celSub">Keep it up!</div>
+  </div>
+</div>
+<div class="confetti-wrap" id="confetti"></div>
+<div class="inst" id="inst">Tap Share → Add to Home Screen to install</div>
+<div class="hdr">
+  <div class="hdr-r1">
+    <div>
+      <img class="logo-img" src="data:image/png;base64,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" alt="Autosmart NT">
+      <div class="hdr-tag">NT Run Sheets</div>
+    </div>
+    <select class="rep-sel" id="repSel" onchange="repCh()">
+      <option value="">— Select rep —</option>
+      <option value="Yoshi">Yoshi</option>
+      <option value="Steve">Steve</option>
+    </select>
+  </div>
+  <div class="hdr-r2">
+    <div class="week-pill">
+      <span class="wp-lbl" id="wpCycle">Cycle 1</span>
+      <div class="wp-div"></div>
+      <span class="wp-val" id="wpWeek">W1</span>
+    </div>
+    <div class="loc-row">
+      <div class="loc-dot" id="locDot"></div>
+      <span class="loc-lbl" id="locLbl">Location off</span>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kl">Stops</div><div class="kv" id="kS">0/0</div></div>
+    <div class="kpi"><div class="kl">Sales</div><div class="kv g" id="kI">0</div></div>
+    <div class="kpi"><div class="kl">Demos</div><div class="kv a" id="kD">0</div></div>
+    <div class="kpi"><div class="kl">Quotes</div><div class="kv b" id="kQ">0</div></div>
+    <div class="kpi"><div class="kl">AOV</div><div class="kv g" id="kA">—</div></div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+  <div class="prog-lbl" id="pLbl">0 of 20 stops</div>
+</div>
+<div class="day-nav" id="dayNav">
+  <button class="sched-btn" onclick="sv('sched')">Schedule</button>
+</div>
+<div class="tabs">
+  <button class="tab act" id="tab-run" onclick="sv('run')">Run sheet</button>
+  <button class="tab" id="tab-lb" onclick="sv('lb')">Leaderboard</button>
+  <button class="tab" id="tab-msg" onclick="sv('msg')">Messages</button>
+  <button class="tab" id="tab-sched" onclick="sv('sched')">Schedule</button>
+</div>
+<div class="main">
+  <div class="panel act" id="pn-run">
+    <div id="banners"></div>
+    <div class="stop-list" id="stopList"></div>
+    <button class="add-stop-btn" id="addBtn" onclick="showMod()">+ Add stop</button>
+    <div class="eod" id="eodSec">
+      <div class="eod-title">End of day</div>
+      <div class="eod-grid">
+        <div><div style="font-size:10px;font-family:var(--m);text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);font-weight:700;margin-bottom:4px">Notes</div><textarea id="eodN" placeholder="Key observations..."></textarea></div>
+        <div><div style="font-size:10px;font-family:var(--m);text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);font-weight:700;margin-bottom:4px">Call backs</div><textarea id="eodC" placeholder="Who to follow up..."></textarea></div>
+      </div>
+      <button class="sbtn" onclick="subDay()">Submit day</button>
+    </div>
+  </div>
+  <div class="panel" id="pn-lb"><div class="lb-cards" id="lbCards"></div></div>
+  <div class="panel" id="pn-msg">
+    <div class="msg-list" id="msgList"></div>
+    <div class="msg-compose">
+      <textarea id="msgIn" placeholder="Message team or suggest a lead..."></textarea>
+      <div class="msg-acts"><button class="msb" onclick="sendMsg(false)">Send</button><button class="mlb" onclick="sendMsg(true)">Lead</button></div>
+    </div>
+  </div>
+  <div class="panel" id="pn-sched">
+    <div style="font-size:11px;font-family:var(--m);text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:.55rem;font-weight:700">Full 4-week schedule</div>
+    <div id="schedGrid"></div>
+  </div>
+</div>
+<div class="modw" id="modw">
+<div class="mod">
+  <div class="mod-title"><span>Add stop</span><span class="mod-x" onclick="hideMod()">✕</span></div>
+  <div class="mf"><label>Business name *</label><input id="mNm" type="text" placeholder="Business name" autocomplete="off"></div>
+  <div class="mf"><label>Address / suburb</label><input id="mAd" type="text" placeholder="e.g. Berrimah, Winnellie" autocomplete="off"></div>
+  <div class="mf"><label>Contact</label><input id="mCo" type="text" placeholder="Name or names" autocomplete="off"></div>
+  <div class="mf"><label>Phone</label><input id="mPh" type="tel" placeholder="0400 000 000"></div>
+  <div class="mf"><label>Status</label><select id="mSt"><option value="customer">Customer</option><option value="prospect">Prospect</option><option value="cod">COD</option><option value="pq">Pending Quote</option></select></div>
+  <div class="mf"><label>Visit cycle</label><select id="mCy"><option value="1">Weekly</option><option value="2">Fortnightly</option><option value="4" selected>4 weekly</option><option value="6">6 weekly</option><option value="8">8 weekly</option><option value="12">12 weekly</option></select></div>
+  <div class="mf"><label>Notes</label><input id="mNo" type="text" placeholder="P.O. notes, who to see..."></div>
+  <div class="mbtns"><button class="btn-c" onclick="hideMod()">Cancel</button><button class="btn-a" onclick="addStop()">Add to route</button></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CS=new Date('2025-01-05');
+function gci(d){const days=Math.floor((d-CS)/86400000);if(days<0)return{cycle:1,week:1};return{cycle:Math.floor(days/28)+1,week:Math.floor((days%28)/7)+1};}
+function gdc(c,wi,di){return new Date(CS.getTime()+((c-1)*28+wi*7+di)*86400000);}
+function fshort(d){return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});}
+function fdow(d){return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];}
+function ffull(d){return d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const TI=gci(TODAY);
+const WEEKS=['W1','W2','W3','W4'],DAYS=['Mon','Tue','Wed','Thu','Fri'];
+const DOW={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri'};
+const FREE=['Free'];
+const SLN={Yoshi:'Yoshi',Steve:'Steve'};
+const SKIP_R=['Not open','No decision maker','Called ahead — not in','Out of stock','Will call next cycle'];
+const ST_LBL={customer:'Customer',prospect:'Prospect',cod:'COD',pq:'Pending Quote'};
+const ST_CLS={customer:'b-cust',prospect:'b-pros',cod:'b-cod',pq:'b-pq'};
+const CYC_LBL={1:'Every week',2:'Fortnightly',4:'Every 4 weeks',6:'Every 6 weeks',8:'Every 8 weeks',12:'Every 12 weeks'};
+let curRep='Yoshi',curRK='W1-Mon',expandId=null,editId=null,locInterval=null,salesStreak=0,dayOffset=0,dragSrcIdx=null;
+const CELS={
+  sold:{emoji:'\uD83D\uDD25',title:'Sale logged!',sub:'Top work — keep it rolling!'},
+  demo:{emoji:'\u26A1',title:'Demo done!',sub:'Follow up fast — strike while hot'},
+  target:{emoji:'\uD83C\uDFAF',title:'Target smashed!',sub:'Full house — absolute legends!'},
+  streak3:{emoji:'\uD83D\uDD25\uD83D\uDD25\uD83D\uDD25',title:'Hat trick!',sub:'3 in a row — unstoppable!'},
+  streak5:{emoji:'\uD83D\uDC51',title:'5-sale streak!',sub:'Royalty level right now!'},
+  top:{emoji:'\uD83C\uDFC6',title:'Top of the board!',sub:'Number one — hold that position!'},
+  demo5:{emoji:'\uD83D\uDCA5',title:'5 demos today!',sub:'Pipeline looking stacked!'},
+};
+function cel(type){const c=CELS[type];if(!c)return;document.getElementById('celEmoji').textContent=c.emoji;document.getElementById('celTitle').textContent=c.title;document.getElementById('celSub').textContent=c.sub;document.getElementById('celebrate').classList.add('show');launchConfetti();setTimeout(hideCel,3500);}
+function hideCel(){document.getElementById('celebrate').classList.remove('show');}
+function launchConfetti(){const wrap=document.getElementById('confetti');wrap.innerHTML='';const cols=['#1E3A5F','#E53935','#1A8C5E','#FCD34D','#93C5FD'];for(let i=0;i<65;i++){const p=document.createElement('div');p.className='cp';const sz=5+Math.random()*7;p.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;wrap.appendChild(p);}setTimeout(()=>wrap.innerHTML='',4500);}
+function mk(id,a,addr,contact,phone,n,status,cycle){return{id,a,addr:addr||'',contact:contact||'',phone:phone||'',n:n||'',status:status||'prospect',cycle:cycle||4};}
+const ROUTES={
+Yoshi:{
+'W1-Mon':{area:'City / Stuart Park',stops:[mk('y-m1-1','Paradise Carwash','Stuart Park','Johnny','0437928546','Text Monday 7:30am for order','customer',4),
+mk('y-m1-2','Darwin Carwash, Detailing & Tinting','Stuart Park','Asa','0422038773','Topend Car Care','customer',4),
+mk('y-m1-3','AutoCare NT','Darwin City','Kevin / Meagan / Charlie','0438560547','','customer',4),
+mk('y-m1-4','Palmerston Smash Repairs','Palmerston','Johnny / Allan','0437928546','','customer',4),
+mk('y-m1-5','City Carwash','Darwin City','Raul / Randy','0431205401','Text Monday 7:30am for order','customer',4),
+mk('y-m1-6','Bridge PD / Workshop','Darwin City','Ken / Jack','','P.O. & order emailed Friday prior to delivery','customer',4),
+mk('y-m1-7','Brian Turner Auto','Darwin City','Adam','0407971161','COD on delivery','customer',4),
+mk('y-m1-8','Tint Darwin','Darwin City','Kaz','0414138647','','customer',4),
+mk('y-m1-9','Tinta Car','Darwin City','David','0477716530','COD','cod',4),
+mk('y-m1-10','AWS Mechanical','Darwin City','Allan','0410989053','Payment by card on delivery','customer',4),
+mk('y-m1-11','SIXT Car Rentals','Darwin City','Owen / Bec','0438866321','','customer',4),
+mk('y-m1-12','T&E Detailing','Darwin City','Tin','0411300406','','customer',4),
+mk('y-m1-13','Max Car Care','Darwin City','Ronnie','','Text Monday morning for order','customer',4),
+mk('y-m1-14','Anytime Fitness','40 Stuart Hwy Stuart Park','','481964617','Prospect','prospect',4),
+mk('y-m1-15','Gibbsys Automotive','4/4 Wedd St Stuart Park','','89414482','Prospect','prospect',4),
+mk('y-m1-16','Keegan Group','Darwin City','Graham','','Prospect — call to see if require visit once a month','prospect',4)]},
+'W1-Tue':{area:'Winnellie',stops:[mk('y-t1-1','Arafura Crash','Winnellie','Gary','','Get a mobile number','customer',4),
+mk('y-t1-2','MAF','Winnellie','Scotty / Mick','0409577680','','customer',4),
+mk('y-t1-3','DMG PD','Winnellie','Gawie','','Gawie to send order — no visit','customer',4),
+mk('y-t1-4','DMG Workshop 1 (VW)','Winnellie','Monish','','Monish to send order','customer',4),
+mk('y-t1-5','Traffic Werx','Winnellie','Chris','','Get Chris mobile number','customer',4),
+mk('y-t1-6','Carbine Transport','Winnellie','John','0488484652','','customer',4),
+mk('y-t1-7','Hireworks','Winnellie','Deano / Will','','P.O. on delivery','customer',4),
+mk('y-t1-8','Jern Automotive','Winnellie','Eldie','0434014762','White rags x2 usually','customer',4),
+mk('y-t1-9','Darwin Land Rover','Winnellie','Leigh','0424165766','','customer',4),
+mk('y-t1-10','Sterling','Winnellie','Alan / Wrey','0491065593','Flanno rags only — Wrey for P.O.','customer',4),
+mk('y-t1-11','HB Blocks','Winnellie','Mick Jennings','0406559007','P.O. on delivery','customer',4),
+mk('y-t1-12','Halkitis Bros Workshop','Winnellie','Tom / Annita / Reese','','','customer',4),
+mk('y-t1-13','AM Cranes & Rigging','Winnellie','Maxi / Jamie','','P.O. on delivery','customer',4),
+mk('y-t1-14','Kennards','Winnellie','Amy','','P.O. on delivery — give price for P.O.','customer',4),
+mk('y-t1-15','Arafura Solutions','Winnellie','Biraj','0452360461','COD — calls when needs visit','cod',4),
+mk('y-t1-16','Autocare Panel Works','Winnellie','Daniel / Rick','','','customer',4),
+mk('y-t1-17','My Autocare','166 Coonawarra Road','Matty','','','customer',4),
+mk('y-t1-18','HRSG/Fleetcar','36 Hickman','Paul','0475431997','Call Aaron to let him know on the way','customer',4),
+mk('y-t1-19','NT Bus & Coach / Grand Touring','Winnellie','Adam West','','Visit start of each month','customer',4)]},
+'W1-Wed':{area:'Airport / Casuarina',stops:[mk('y-w1-1','R+R Avionics','Darwin Airport','Jamie','0417080198','','customer',4),
+mk('y-w1-2','Hertz','Darwin Airport','Haris','0429114746','Email invoice to Rasul for P.O. Easy Sheen invoiced to Hertz','customer',4),
+mk('y-w1-3','Avis','Darwin Airport','Ruth / Elise','0449903727','TOP UP G101 / Carnauba only — contract consumables','customer',4),
+mk('y-w1-4','Hardy Maintenance','Darwin Airport','Barry','','Order & P.O. emailed prior to delivery','customer',4),
+mk('y-w1-5','Molly Airport Corp','Darwin Airport','','0448462040','','customer',4),
+mk('y-w1-6','Bargain Car Rentals','Darwin Airport','Angela','0422100268','','customer',4),
+mk('y-w1-7','D&T Aircraft','Darwin Airport','','','COD','cod',4),
+mk('y-w1-8','Chart Air','Darwin Airport','','','Email invoice on delivery','customer',4),
+mk('y-w1-9','Paspaley','Casuarina','Cailey / Scott','','Order & P.O. emailed prior to delivery','customer',4),
+mk('y-w1-10','WALA Clean Carwash','Coconut Grove','Chris','0419312259','','customer',4),
+mk('y-w1-11','Transfurb','Holtze','Paul','0419536873','P.O. on delivery','customer',4),
+mk('y-w1-12','CDU','Casuarina','Allan','','','customer',4)]},
+'W1-Thu':{area:'Free day',stops:[]},
+'W1-Fri':{area:'Free day',stops:[]},
+'W2-Mon':{area:'City',stops:[mk('y-m2-1','Darwin Carwash, Detailing & Tinting','City','Asa','0422038773','','customer',4),
+mk('y-m2-2','AutoCare NT','City','Kev','0438560547','','customer',4),
+mk('y-m2-3','Palmerston Smash','City','Allan / Johnny','','','customer',4),
+mk('y-m2-4','Pedders','City','','','','customer',4),
+mk('y-m2-5','Instant Windscreens','City','Ian','','P.O. on delivery from Ian','customer',4),
+mk('y-m2-6','Get Lost Travels — Autopia','City','Andre','0411320073','','customer',4),
+mk('y-m2-7','Star RV Aus — Jucy','City','Greg','','','customer',4),
+mk('y-m2-8','All About Automotive','City','Mac / Noi','','Second week — once a month','customer',4),
+mk('y-m2-9','Bridge PD / Workshop','City','Ken / Luke / Jack','','P.O. & order emailed Friday prior to delivery','customer',4),
+mk('y-m2-10','Kerry\'s Washbay','City','Jai / Jay','','Email invoice to Jay for P.O.','customer',4),
+mk('y-m2-11','Kerry\'s Used','City','Albert','','','customer',4),
+mk('y-m2-12','Kerry\'s — all departments','City','Albert','','P.O. on delivery or email invoice for P.O.','customer',4),
+mk('y-m2-13','T&E Detailing','City','Tin','','','customer',4),
+mk('y-m2-14','Max Car Care','City','Ronnie','','','customer',4)]},
+'W2-Tue':{area:'Winnellie',stops:[mk('y-t2-1','VTG Workshop','Winnellie','Sam','','P.O. Sam','customer',4),
+mk('y-t2-2','Darwin Mobile Auto Care','Winnellie','Josh','','','customer',4),
+mk('y-t2-3','Darwin City Council','Winnellie','Dario / Collin / Cameron','','','customer',4),
+mk('y-t2-4','Travellers Autobarn','Winnellie','Craig','0404042890','Email Craig invoice for P.O. on delivery','customer',4),
+mk('y-t2-5','Access Hire','Winnellie','James','0437955614','P.O. required on delivery','customer',4),
+mk('y-t2-6','Winnellie Hydraulics','Winnellie','Jon','','Flanno rags only — load into truck','customer',4),
+mk('y-t2-7','City Wreckers','Winnellie','Bill','','','customer',4),
+mk('y-t2-8','Fix Auto Darwin','Winnellie','Peter','','','customer',4),
+mk('y-t2-9','Cyclone Motorcycles','Winnellie','Martin / Muzz','','Include on invoice person that seen delivery','customer',4),
+mk('y-t2-10','Redline Auto','Winnellie','Derrick / Wayne','0413835442','','customer',4),
+mk('y-t2-11','Autotrend','Winnellie','','','P.O. on delivery','customer',4),
+mk('y-t2-12','Cadillac Transport','Winnellie','','','','customer',4),
+mk('y-t2-13','Arafura Crash','Winnellie','Gary','','','customer',4),
+mk('y-t2-14','Waverley Forklift','Winnellie','Brett','0499481512','P.O. on delivery','customer',4),
+mk('y-t2-15','Sign City','Winnellie','Brad','0439874123','','customer',4),
+mk('y-t2-16','Brooks Hire','Winnellie','Rodnie','','P.O. on delivery — 100pk spill pad','customer',4),
+mk('y-t2-17','NMIS','Winnellie','Adam','0418829602','P.O. on delivery or emailed prior','customer',4),
+mk('y-t2-18','EGU Panel Works','Winnellie','Erwin','0407388575','','customer',4),
+mk('y-t2-19','THL','11 Bombing Road','','','Call in once a month to see if restock required','customer',4),
+mk('y-t2-20','HRSG/Fleetcar','36 Hickman','Paul','0475431997','Call Aaron — if roller door shut go down the side to the left','customer',4),
+mk('y-t2-21','Dustin Autos Sales Bay','Winnellie','George','0411739335','','customer',4),
+mk('y-t2-22','Let\'s Go Motorhomes','Winnellie','','','','customer',4)]},
+'W2-Wed':{area:'Nightcliff / Airport',stops:[mk('y-w2-1','Crown Hand Carwash / Rental Cars','Nightcliff','Leena','0415614122','','customer',4),
+mk('y-w2-2','Prompt Auto Repairs','Nightcliff','Scott','','','customer',4),
+mk('y-w2-3','WALA Clean Carwash','Nightcliff','Chris','','','customer',4),
+mk('y-w2-4','C/Grove Panel Paint','Coconut Grove','','','White rags & hand cleaner','customer',4),
+mk('y-w2-5','TL Panel Works','Coconut Grove','Tec / Michael','0401277520','','customer',4),
+mk('y-w2-6','Bens Auto','Coconut Grove','','','Uniglide stocks','customer',4),
+mk('y-w2-7','Territory Car Hire','Coconut Grove','Erwin','','Payment by card COD','cod',4),
+mk('y-w2-8','Avis','Darwin Airport','Ruth / Elise','','TOP UP G101 / Carnauba — contract consumables only','customer',4),
+mk('y-w2-9','Hertz','Darwin Airport','Haris','','Email invoice for P.O. Easy Sheen invoiced to Hertz','customer',4),
+mk('y-w2-10','Paspaley','Darwin Airport','Kirsten','','Orders sent through with P.O. before delivery','customer',4),
+mk('y-w2-11','Air Frontier','Darwin Airport','Amy','','','customer',4),
+mk('y-w2-12','Europcar','Darwin Airport','','','','customer',4),
+mk('y-w2-13','Care Flight','Darwin Airport','Zac','','P.O. on delivery','customer',4)]},
+'W2-Thu':{area:'Free day',stops:[]},
+'W2-Fri':{area:'Free day',stops:[]},
+'W3-Mon':{area:'City',stops:[mk('y-m3-1','Paradise Carwash','City','Johnny','0437928546','Text Monday 7:30am for order','customer',4),
+mk('y-m3-2','Darwin Carwash, Detailing & Tinting','City','Asa','','','customer',4),
+mk('y-m3-3','AutoCare NT','City','Kev / Charlie / Meagan','','','customer',4),
+mk('y-m3-4','Palmerston Smash','City','Allan / Johnny','0437928546','','customer',4),
+mk('y-m3-5','Bridge Toyota PD Workshop','City','Jack / Ken / Luke','','Order & P.O. emailed Friday prior — email Sam delivery docket','customer',4),
+mk('y-m3-6','Tint Darwin','City','Kaz','','','customer',4),
+mk('y-m3-7','City Car Wash','City','Jackie / Raul','','Text 7:30am for orders','customer',4),
+mk('y-m3-8','Brian Turner Automotive','City','Adam','','Pays by card on delivery','customer',4),
+mk('y-m3-9','Max Car Care','City','Ronnie','','','customer',4),
+mk('y-m3-10','AWS Mechanical','City','Allan','','Payment by card COD','cod',4),
+mk('y-m3-11','T&E Detailing','City','Tin','','','customer',4),
+mk('y-m3-12','Sixt Car Rentals','City','Owen','','P.O. on delivery from Owen','customer',4),
+mk('y-m3-13','Tinta Car','City','David','','COD','cod',4),
+mk('y-m3-14','Keegan Group','City','Graham','','Prospect — call monthly','prospect',4)]},
+'W3-Tue':{area:'Winnellie',stops:[mk('y-t3-1','MAF','Winnellie','Mick / Scotty','','','customer',4),
+mk('y-t3-2','Arafura Crash','Winnellie','Gary','','','customer',4),
+mk('y-t3-3','Autocare Panel Works','Winnellie','Pauly / Daniel / Rick','','','customer',4),
+mk('y-t3-4','DMG Workshop 1','Winnellie','Monish','','Monish to send order','customer',4),
+mk('y-t3-5','DMG PD','Winnellie','Gawie','','Gawie to send order — no visits','customer',4),
+mk('y-t3-6','Traffic Werx','Winnellie','','','','customer',4),
+mk('y-t3-7','Carbine Transport','Winnellie','John','0488484652','','customer',4),
+mk('y-t3-8','Hireworks','Winnellie','Deano / Will','','P.O. on delivery','customer',4),
+mk('y-t3-9','JEC','Winnellie','Lino & Ian','','','customer',4),
+mk('y-t3-10','Jern Automotive','Winnellie','Eldie','','White rags x2','customer',4),
+mk('y-t3-11','Darwin Land Rover','Winnellie','Leigh','','','customer',4),
+mk('y-t3-12','Sterling','Winnellie','Alan / Wrey','0491065593','Wrey for P.O.','customer',4),
+mk('y-t3-13','Kennards','Winnellie','Amy','','P.O. on delivery','customer',4),
+mk('y-t3-14','Arafura Solutions','Winnellie','Bijar','0452360461','COD — calls when needs visit','cod',4),
+mk('y-t3-15','HB Concrete Workshop','Winnellie','Bill Cull','0499933057','P.O. on delivery','customer',4),
+mk('y-t3-16','Halkitis Bros Workshop','Winnellie','Tom / Annita / Reese','','','customer',4),
+mk('y-t3-17','Let\'s Go Motorhomes','Winnellie','','','','customer',4),
+mk('y-t3-18','AM Cranes & Rigging','Winnellie','Adam / Spud','','P.O. on delivery','customer',4),
+mk('y-t3-19','HRSG/Fleetcar','36 Hickman','Paul','0475431997','Call Aaron to let him know on the way','customer',4)]},
+'W3-Wed':{area:'Airport / Coconut Grove',stops:[mk('y-w3-1','R+R Avionics','Darwin Airport','Jamie','0417080198','','customer',4),
+mk('y-w3-2','Hertz','Darwin Airport','Haris','','Email invoice for P.O. Easy Sheen invoiced to Hertz','customer',4),
+mk('y-w3-3','Avis','Darwin Airport','Ruth / Elise','','3x Adblue 15L — TOP UP Enviro / Carnauba','customer',4),
+mk('y-w3-4','Hardy Maintenance','Darwin Airport','Andrew','','Order emailed prior to delivery','customer',4),
+mk('y-w3-5','D&T Aircraft','Darwin Airport','','','COD','cod',4),
+mk('y-w3-6','Chart Air','Darwin Airport','Sue','','Email Sue invoice on delivery','customer',4),
+mk('y-w3-7','Paspaley','Darwin Airport','Kirsten','','P.O. on delivery from Kirsten','customer',4),
+mk('y-w3-8','Bargain Car Rentals','Darwin Airport','Baideer','','','customer',4),
+mk('y-w3-9','WALA Carwash','Coconut Grove','Chris','','Give delivery docket to customer','customer',4),
+mk('y-w3-10','Windscreens Territory','Nightcliff','Steve','0439895126','','customer',4),
+mk('y-w3-11','Transfurb','Holtze','Paul / Johnno','0419536873','P.O. on delivery','customer',4)]},
+'W3-Thu':{area:'Free day',stops:[]},
+'W3-Fri':{area:'Free day',stops:[]},
+'W4-Mon':{area:'City',stops:[mk('y-m4-1','AutoCare NT','City','','','','customer',4),
+mk('y-m4-2','Paradise Carwash','City','Johnny','0437928546','Text Monday 7:30am for order','customer',4),
+mk('y-m4-3','Pedders Suspension','City','Adrian','','','customer',4),
+mk('y-m4-4','City Carwash','City','Jackie / Raul','','','customer',4),
+mk('y-m4-5','Bridge PD / Workshop','City','Jack / Ken / Luke','','Order & P.O. emailed Friday prior — email Sam delivery docket','customer',4),
+mk('y-m4-6','Bridge Used','City','Adam','','P.O. on delivery — email Sam delivery docket','customer',4),
+mk('y-m4-7','T&E Detailing','City','Tin','','','customer',4),
+mk('y-m4-8','Kerry Holden','City','Jai / Jay','','Email invoice to Jay for P.O.','customer',4),
+mk('y-m4-9','Kerry\'s — all departments','City','Albert','','P.O. on delivery or email invoice','customer',4),
+mk('y-m4-10','Max Car Care','City','Ronnie','','','customer',4),
+mk('y-m4-11','Palmerston Smash','City','Allan / Johnny','0437928546','','customer',4),
+mk('y-m4-12','Darwin Carwash, Detailing & Tinting','City','Asa','','','customer',4),
+mk('y-m4-13','Keegan Group','City','Graham','','Prospect — call monthly','prospect',4)]},
+'W4-Tue':{area:'Winnellie',stops:[mk('y-t4-1','Arafura Crash','Winnellie','Gary','','','customer',4),
+mk('y-t4-2','Darwin Mobile Auto Care','Winnellie','','','','customer',4),
+mk('y-t4-3','Travellers Autobarn','Winnellie','Craig','','Email Craig invoice for P.O.','customer',4),
+mk('y-t4-4','City Wreckers','Winnellie','Bill','','','customer',4),
+mk('y-t4-5','Fix Auto Winnellie','Winnellie','Peter','','','customer',4),
+mk('y-t4-6','Cyclone Motorcycles','Winnellie','Martin / Muzz','','Note on invoice who seen delivery','customer',4),
+mk('y-t4-7','Cadillac Transport','Winnellie','Mark','0412588266','','customer',4),
+mk('y-t4-8','Redline','Winnellie','Derreck / Wayne','','P.O. on delivery','customer',4),
+mk('y-t4-9','NMIS','Winnellie','Adam','0418829602','P.O. on delivery or emailed prior','customer',4),
+mk('y-t4-10','Sign City','Winnellie','Brad','','','customer',4),
+mk('y-t4-11','Autotrend','Winnellie','','','P.O. on delivery','customer',4),
+mk('y-t4-12','Brooks Hire','Winnellie','Rodnie','','P.O. — 100pk spill pad','customer',4),
+mk('y-t4-13','Winnellie Hydraulics','Winnellie','Jon','','Flanno rags only — load into truck','customer',4),
+mk('y-t4-14','VTG Workshop','Winnellie','Ian','','P.O. number in system','customer',4),
+mk('y-t4-15','Access Hire','Winnellie','James','','','customer',4),
+mk('y-t4-16','Dustin Autos Sales Bay','Winnellie','George','0411739335','','customer',4),
+mk('y-t4-17','Waverley Forklift','Winnellie','Brett','0499481512','P.O. on delivery','customer',4),
+mk('y-t4-18','HRSG/Fleetcar','36 Hickman','Paul','0475431997','Call Aaron if roller door shut — go down the side','customer',4)]},
+'W4-Wed':{area:'Casuarina / Airport',stops:[mk('y-w4-1','CDU Casuarina','128 McKinnon Road','','','','customer',4),
+mk('y-w4-2','Crown Hand Carwash / Rental Cars','Nightcliff','Leena','0415614122','','customer',4),
+mk('y-w4-3','Prompt Auto Repairs','Nightcliff','Scott','','','customer',4),
+mk('y-w4-4','WALA Carwash','Nightcliff','Chris','','','customer',4),
+mk('y-w4-5','TL Panel Works','Nightcliff','Tec / Michael','','','customer',4),
+mk('y-w4-6','Bens Auto','Nightcliff','','','Uniglide stocks','customer',4),
+mk('y-w4-7','C/Grove Panel Paint','Coconut Grove','','','White rags & hand cleaner','customer',4),
+mk('y-w4-8','Hertz','Darwin Airport','Rasul','','Email Rasul invoice for P.O. Easy Sheen invoiced to Hertz','customer',4),
+mk('y-w4-9','Avis','Darwin Airport','Elise / Ruth','','3x Adblue 15L — TOP UP Enviro / Carnauba','customer',4),
+mk('y-w4-10','Air Frontier','Darwin Airport','Amy','','','customer',4),
+mk('y-w4-11','Europcar','Darwin Airport','','','','customer',4),
+mk('y-w4-12','Care Flight','Darwin Airport','John / Zac','','P.O. on delivery from John','customer',4)]},
+'W4-Thu':{area:'Free day',stops:[]},
+'W4-Fri':{area:'Free day',stops:[]},
+},
+Steve:{
+'W1-Mon':{area:'Berrimah / Knuckey Lagoon',stops:[mk('s-m1-1','Hosepower','Berrimah','Karl','','Order & P.O. called or emailed. Delivery docket to rear office','customer',4),
+mk('s-m1-2','Police Workshop','Berrimah','George / Noel / Steve','','P.O. on delivery plus exact costing','customer',4),
+mk('s-m1-3','Hidden Valley Ford — Washbay','Berrimah','Steve','0484244551','Email copy of invoice to Barb for P.O.','customer',4),
+mk('s-m1-4','Hidden Valley Ford — Workshop','Berrimah','Paul','0484244551','Email copy of invoice to Barb for P.O.','customer',4),
+mk('s-m1-5','Palmerston Brake','Berrimah','Ollie / James','','','customer',4),
+mk('s-m1-6','Rowe Mechanical','Berrimah','Shane / Matt','0417815682','','customer',4),
+mk('s-m1-7','K n D Motors','Berrimah','Mark','89843519','','customer',4),
+mk('s-m1-8','Sitzler','Berrimah','Radek / Lee','0477310344','Email invoice to Lee for P.O.','customer',4),
+mk('s-m1-9','Al\'s Panel Shop','Berrimah','Alison','89843425','','customer',4),
+mk('s-m1-10','WTG','Berrimah','Monique','','Phones orders through — email invoice to Monique','customer',4),
+mk('s-m1-11','AutoTune','Berrimah','Craig / Shane','89470771','','customer',4),
+mk('s-m1-12','ABBFAB','Berrimah','Craig','','','customer',4),
+mk('s-m1-13','Outback Auto NT','Berrimah','Joe','0438893024','','customer',4),
+mk('s-m1-14','Hirepower Berrimah Branch','Berrimah','Nick','','P.O. entry is Workshop Berrimah','customer',4),
+mk('s-m1-15','Black Cat Civil','Berrimah','Hayden','0438486366','P.O. on delivery','customer',4),
+mk('s-m1-16','JJ\'s Waste & Recycling','Berrimah','Nic / Steph','79227100','P.O. on delivery','customer',4),
+mk('s-m1-17','Paradise Group','Knuckey Lagoon','Burnie','89472447','P.O. on delivery from Burnie in office','customer',4),
+mk('s-m1-18','Boscato','Knuckey Lagoon','Peter / Lee / Jabba / Chris','0418816181','Peter or Jabba 0437329744','customer',4),
+mk('s-m1-19','Darwin Container Service','Knuckey Lagoon','','','COD — 35 Lagoon Road. Wants 20L ali red every fortnight','cod',4)]},
+'W1-Tue':{area:'Pinelands / 11 Mile / Holtze',stops:[mk('s-t1-1','Neil Mansell Transport — Workshop','Pinelands','Shaun / Zac / Dave / Mick','0410482502','P.O. on delivery. Aaron is contact','customer',4),
+mk('s-t1-2','Torque Motors','Pinelands','Tony','','','customer',4),
+mk('s-t1-3','Kennard Access','Pinelands','','','Email invoice for P.O. on delivery','customer',4),
+mk('s-t1-4','D&T Performance','Pinelands','Denny','','','customer',4),
+mk('s-t1-5','KQ Autos','Pinelands','Kev / Kale / Kristy / Tim / Shari','0428509405','Kevin or Kale 0408724252','customer',4),
+mk('s-t1-6','Fuel Calibrations','Pinelands','Jim / Daz','0477000233','P.O. on delivery. Daz 0419931673','customer',4),
+mk('s-t1-7','TTS Refrigeration','Pinelands','Filthy','0438806782','Office 89325866','customer',4),
+mk('s-t1-8','Rentco','Pinelands','Jarrod / Reese / Kyle','0427158053','P.O. on delivery from office. Note in system about Chemical Choice','customer',4),
+mk('s-t1-9','HB 11 Mile','11 Mile','Donni / Andoni','0417004604','P.O. on delivery','customer',4),
+mk('s-t1-10','Road Pulse Mechanical','11 Mile','Aaron / Kobe','0420986141','','customer',4),
+mk('s-t1-11','Emerald Transport','11 Mile','Tom','0436840296','P.O. on delivery','customer',4),
+mk('s-t1-12','Mango Motors','Holtze','Karl','89329299','','customer',4),
+mk('s-t1-13','Buy Rite','Holtze','Guy','89473730','','customer',4)]},
+'W1-Wed':{area:'Yarrawonga',stops:[mk('s-w1-1','Bridge Toyota Workshop','Yarrawonga','Clint / Mark','','P.O. on delivery — email delivery docket to Sam','customer',4),
+mk('s-w1-2','Bridge Toyota PD Washbay','Yarrawonga','Tim / Munya','0459734981','Email Tim invoice for P.O. Email delivery docket to Sam','customer',4),
+mk('s-w1-3','Rhino Diesel','Yarrawonga','Anthony / Henry','0427041140','P.O. on delivery. Henry 0418489090','customer',4),
+mk('s-w1-4','Forecast Machinery','Yarrawonga','Tom / Matt','0499179040','Goods to store counter — email delivery docket to Matt','customer',4),
+mk('s-w1-5','Hire Power','Yarrawonga','Craig / Nick','','P.O. number ALWAYS: Workshop Palmerston','customer',4),
+mk('s-w1-6','Hireworks','Yarrawonga','Luke','0400089388','P.O. on delivery','customer',4),
+mk('s-w1-7','Satellite Smash','Yarrawonga','Mason','0428210175','','customer',4),
+mk('s-w1-8','Auto Crash','Yarrawonga','Guido','','','customer',4),
+mk('s-w1-9','Once Over Detailing','Yarrawonga','Anthony','0487028330','','customer',4),
+mk('s-w1-10','Powerclean NT','Yarrawonga','Leighton','','9 Beresford Road (Old Chalky Shed)','customer',4)]},
+'W1-Thu':{area:'Free day',stops:[]},
+'W1-Fri':{area:'Free day',stops:[]},
+'W2-Mon':{area:'Berrimah / Pinelands',stops:[mk('s-m2-1','Sharma','Berrimah','Biplav','','','customer',4),
+mk('s-m2-2','Dustins Auto','Berrimah','Deep','0450343001','','customer',4),
+mk('s-m2-3','Austal','Berrimah','Peter / Michael','0428402813','Email Michael and CC for P.O.','customer',4),
+mk('s-m2-4','WRSC','Berrimah','Scotty / Michael / Jeff','','No brake cleaner allowed','customer',4),
+mk('s-m2-5','Sitzler','Berrimah','Radek / Lee','0477310344','Email invoice to Lee for P.O.','customer',4),
+mk('s-m2-6','NT Motorcycles','Berrimah','Dave','','P.O. on delivery','customer',4),
+mk('s-m2-7','Holeshot Yamaha','Berrimah','Garry','','Email invoice to workshop on delivery','customer',4),
+mk('s-m2-8','L&S Suspension','Berrimah','Lachlan / Callan / Sandy','','','customer',4),
+mk('s-m2-9','Darwin Mazda — Carwash','Berrimah','Aiden','','Email Aiden for P.O. on delivery','customer',4),
+mk('s-m2-10','Darwin Mazda — Used Cars Washbay','Berrimah','Michael','','Email Michael for P.O. on delivery','customer',4),
+mk('s-m2-11','NT Electrical','Berrimah','Shane','','P.O. on delivery','customer',4),
+mk('s-m2-12','ARB','Pinelands / 11 Mile','Leigh / Lauren','','Send invoice to Lauren for P.O.','customer',4),
+mk('s-m2-13','HMG — Heath Motor Group','Pinelands','','','P.O. on delivery','customer',4),
+mk('s-m2-14','MG Electrical','Pinelands','','','P.O. required on delivery','customer',4),
+mk('s-m2-15','Red Fleet','Pinelands','Keeley / Ben','0499449566','P.O. on delivery','customer',4)]},
+'W2-Tue':{area:'East Arm',stops:[mk('s-t2-1','Direct Haul','East Arm','Mark','0428810074','Stock list to check. P.O. required','customer',4),
+mk('s-t2-2','On Site Rental','East Arm','Murray / Chad / Jack','0419640066','P.O. on delivery from office. Stacey 0448136490','customer',4),
+mk('s-t2-3','Haulmark','East Arm','Matt / Mark / Kerry','0436280502','P.O. on delivery','customer',4),
+mk('s-t2-4','Centurion','East Arm','Justin','','Email Justin for P.O. on delivery','customer',4),
+mk('s-t2-5','NTEX','East Arm','Gerard','0428136075','29 Muramats Road','customer',4),
+mk('s-t2-6','D+L Diesel','East Arm','Debbie / Lionel','','','customer',4),
+mk('s-t2-7','Qube Logistics','East Arm','','','Deliver whenever order called through','customer',4),
+mk('s-t2-8','Shorelands','East Arm','Jack Hamilton','0419640066','P.O. on delivery from office. Stacey 0448136490','customer',4),
+mk('s-t2-9','Forklift Solutions','East Arm','Edgar / Silke','','','customer',4),
+mk('s-t2-10','NightHawk','East Arm','','','P.O. number in system notes on invoice','customer',4),
+mk('s-t2-11','LINX East Arm Wharf','East Arm','Corey / Leanne','0437419659','Corey for P.O. at workshop','customer',4),
+mk('s-t2-12','Frontier Cement','East Arm','Paz','','P.O. on delivery','customer',4),
+mk('s-t2-13','VTG Waste','East Arm','Roger','0499798080','','customer',4),
+mk('s-t2-14','Freo Cranes','East Arm','Shaun / Jesse / Ned','','Email invoice to Courtney on delivery for P.O.','customer',4),
+mk('s-t2-15','Northline','East Arm','Lee','0497552404','P.O. on delivery','customer',4),
+mk('s-t2-16','Jolly and Sons','East Arm','Rob','0447737600','P.O. required on delivery from office with cost of invoice','customer',4),
+mk('s-t2-17','Supagas','East Arm','Michael / Mitch','','Will call or email order with P.O.','customer',4)]},
+'W2-Wed':{area:'Yarrawonga',stops:[mk('s-w2-1','Prestige Auto Elec','Yarrawonga','Shaun / Mick','0409945017','','customer',4),
+mk('s-w2-2','MDD','Yarrawonga','Max / Ali','0437340200','','customer',4),
+mk('s-w2-3','RGM','Yarrawonga','Cameron','','Email Cameron quote for P.O. prior to delivery','customer',4),
+mk('s-w2-4','Meales','Yarrawonga','Mason','0405681273','P.O. is ALWAYS WORKSHOP','customer',4),
+mk('s-w2-5','Palmerston Bakery','Yarrawonga','','','Check products down back of bakery','customer',4),
+mk('s-w2-6','Coles Motors','Yarrawonga','Peter','89312663','','customer',4),
+mk('s-w2-7','Palmerston Auto Clinic','Yarrawonga','Breedy / Bung / Julie','0412882206','Brian is contact','customer',4),
+mk('s-w2-8','Weiry\'s Mechanical','Yarrawonga','Matty','0405842843','','customer',4),
+mk('s-w2-9','Palmerston Rego Centre','Yarrawonga','Cord','','P.O. on delivery','customer',4),
+mk('s-w2-10','National Windscreens','Yarrawonga','Glenno / Katie','0448817669','Office 89310687','customer',4),
+mk('s-w2-11','Bridge Toyota Workshop','Yarrawonga','Clint','','P.O. on delivery — email delivery docket to Sam','customer',4),
+mk('s-w2-12','Bridge Toyota Washbay PD','Yarrawonga','Deb / Munya','0459734981','Email Tim invoice for P.O. Email delivery docket to Sam','customer',4),
+mk('s-w2-13','Kennards','Yarrawonga','Zane','','P.O. on delivery','customer',4),
+mk('s-w2-14','Car Mobile Mechanic','Yarrawonga','Randy / Nuwan','0432664543','45 Georgina Cres','customer',4),
+mk('s-w2-15','Great Northern Automotive','Yarrawonga','James','0467021537','','customer',4),
+mk('s-w2-16','Powerclean NT','Yarrawonga','Leighton','','9 Beresford Road (Chalky\'s Old Shed)','customer',4)]},
+'W2-Thu':{area:'Free day',stops:[]},
+'W2-Fri':{area:'Free day',stops:[]},
+'W3-Mon':{area:'Berrimah / Knuckey Lagoon / Holtze',stops:[mk('s-m3-1','Abbfab','Berrimah','Craig','','','customer',4),
+mk('s-m3-2','Police Workshop','Berrimah','Noel / Steve / George / Pamela','','P.O. on delivery from workshop office','customer',4),
+mk('s-m3-3','NT Hauliers (Em2 Logistics)','Berrimah','Bruce','','P.O. on delivery from office','customer',4),
+mk('s-m3-4','Hosepower','Berrimah','Karl','','Order emailed with P.O. prior to delivery','customer',4),
+mk('s-m3-5','Hidden Valley Ford — Washbay','Berrimah','Barb','0484244551','Email Barb invoice for P.O. on delivery','customer',4),
+mk('s-m3-6','Hidden Valley Ford — Workshop','Berrimah','Paul','','Email Barb invoice for P.O. on delivery','customer',4),
+mk('s-m3-7','Black Cat Civil','Berrimah','Hayden','0438486366','P.O. on delivery','customer',4),
+mk('s-m3-8','Al\'s Panel Shop','Berrimah','Alison','','','customer',4),
+mk('s-m3-9','Sitzler','Berrimah','Radek / Lee','0477310344','Email Lee invoice for P.O. on delivery','customer',4),
+mk('s-m3-10','Outback Autos','Berrimah','Joe','0438893024','Office 89883317','customer',4),
+mk('s-m3-11','Hirepower Berrimah','Berrimah','','','Always use BERRIMAH WORKSHOP as P.O.','customer',4),
+mk('s-m3-12','AutoTune','Berrimah','Craig / Shane','89470771','','customer',4),
+mk('s-m3-13','K n D Motors','Berrimah','Mark','89843519','','customer',4),
+mk('s-m3-14','Paradise Landscaping','Knuckey Lagoon','Burnie','89472447','P.O. on delivery from Burnie in office','customer',4),
+mk('s-m3-15','Boscato Panel','Knuckey Lagoon','Peter / Lee / Jabba','0418816181','Jabba 0437329744','customer',4),
+mk('s-m3-16','Darwin Container Service','Knuckey Lagoon','','','COD on delivery','cod',4),
+mk('s-m3-17','Mango Motors','Holtze','Karl','89329299','','customer',4),
+mk('s-m3-18','Buy Rite','Holtze','Guy','','','customer',4)]},
+'W3-Tue':{area:'Humpty Doo / Coolalinga',stops:[mk('s-t3-1','Magnetic','Humpty Doo','Liam McDonnell','0409862485','COD on delivery — phone Liam if no one there','customer',4),
+mk('s-t3-2','F&J Bitumen','Humpty Doo','Froggy / Karen','','See girls in office for coloured rags','customer',4),
+mk('s-t3-3','Arnhem Earthmoving','Humpty Doo','Mark','','P.O. required on delivery','customer',4),
+mk('s-t3-4','Aus Coach Charters','Humpty Doo','Cammo / Karl / Lauren','','Lauren in workshop — use Lauren as P.O.','customer',4),
+mk('s-t3-5','RTA','Humpty Doo','Jason / Browny','0408050002','P.O. on delivery or call Jason if no one there','customer',4),
+mk('s-t3-6','Raw Painting','Humpty Doo','Ryan','','COD on delivery','cod',4),
+mk('s-t3-7','Aerospace Engineering','Humpty Doo','Boyd / Tom','0417865800','','customer',4),
+mk('s-t3-8','Steve Mechanical','Humpty Doo','Steve','0400295541','720 Pioneer Drive — call before visiting','customer',4),
+mk('s-t3-9','Doodz Diesel','Humpty Doo','Dan','0439899513','','customer',4),
+mk('s-t3-10','Darwin Signs','Humpty Doo','Nikki / Kyle','','','customer',4),
+mk('s-t3-11','Lavercombe Quarries','Humpty Doo','Rick','0429910912','P.O. from office at entrance','customer',4),
+mk('s-t3-12','Total Hydraulic Connections NT','Humpty Doo','Normie / Sab','0408928129','37 Spencely Road','customer',4),
+mk('s-t3-13','PAC Solutions','Coolalinga','Dave Young','0476053318','450 Wanderrie Road — CALL DAVE FIRST to check if someone is there','customer',4)]},
+'W3-Wed':{area:'Yarrawonga / Pinelands',stops:[mk('s-w3-1','Forecast Machinery','Yarrawonga','Tom / Matt','','Email delivery docket to Parts@forecastmachinery.com.au','customer',4),
+mk('s-w3-2','Rhino Diesel','Yarrawonga','Anthony / Henry','0427041140','Henry 0418489090','customer',4),
+mk('s-w3-3','Satellite City Smash Repairs','Yarrawonga','Mason','','Orders called through for delivery','customer',4),
+mk('s-w3-4','Hire Power','Yarrawonga','Craig / Nick','','Always use WORKSHOP PALMERSTON as P.O.','customer',4),
+mk('s-w3-5','Hireworks','Yarrawonga','Luke','0400089388','P.O. on delivery','customer',4),
+mk('s-w3-6','Bridge Toyota Washbay','Yarrawonga','Deb / Munya','0459734981','Email invoice for P.O. to Tim — email delivery docket after P.O.','customer',4),
+mk('s-w3-7','Bridge Toyota Workshop','Yarrawonga','Clint / Mark','','P.O. on delivery — email delivery docket','customer',4),
+mk('s-w3-8','Powerclean NT','Yarrawonga','Leighton','','9 Beresford Road','customer',4),
+mk('s-w3-9','Rentco','Pinelands','Reese / Jarrod / Kyle','0427158053','P.O. number in system','customer',4),
+mk('s-w3-10','Fulton Hogan','Pinelands','','','P.O. on delivery','customer',4),
+mk('s-w3-11','Precision Marine','Pinelands','Luke / Troy / Callum','','','customer',4),
+mk('s-w3-12','Kennards Access','Pinelands','','','','customer',4),
+mk('s-w3-13','Torque Motors','Pinelands','Tony','','','customer',4),
+mk('s-w3-14','HB 11 Mile','Pinelands','Andoni','0417004604','P.O. on delivery','customer',4),
+mk('s-w3-15','Neil Mansell Freight Depot','Pinelands','Brian','','P.O. on delivery','customer',4),
+mk('s-w3-16','Neil Mansell Transport Workshop','Pinelands','Shaun / Dave / Zac','0410482502','P.O. on delivery','customer',4),
+mk('s-w3-17','Fuel Calibrations','Pinelands','Jim','0477000233','P.O. on delivery','customer',4),
+mk('s-w3-18','KQ Autos','Pinelands','Kev / Kale / Kristy / Tim','0428509405','Kale 0408724252','customer',4),
+mk('s-w3-19','TTS Refrigeration','Pinelands','Filthy','0438806782','Office 89325866','customer',4)]},
+'W3-Thu':{area:'Free day',stops:[]},
+'W3-Fri':{area:'Free day',stops:[]},
+'W4-Mon':{area:'Pinelands / Berrimah',stops:[mk('s-m4-1','MG Electrical','Pinelands','','','P.O. required on delivery','customer',4),
+mk('s-m4-2','ARB','Pinelands','Leigh / Lauren','','Email Lauren invoice for P.O.','customer',4),
+mk('s-m4-3','Red Fleet','Pinelands','Keely / Ben','','P.O. on delivery','customer',4),
+mk('s-m4-4','Heath Motor Group Workshop','Pinelands','','','P.O. on delivery','customer',4),
+mk('s-m4-5','NT Link','Pinelands','','','Email invoice for P.O. on delivery','customer',4),
+mk('s-m4-6','Sharma Autos','Berrimah','Biplav','','','customer',4),
+mk('s-m4-7','Sitzler','Berrimah','Radek / Lee','0477310344','P.O. required — email Lee invoice','customer',4),
+mk('s-m4-8','Dustins Auto','Berrimah','Deep','0450343001','','customer',4),
+mk('s-m4-9','Austal','Berrimah','Peter / Michael','0428402813','P.O. emailed to Michael & CC Peter','customer',4),
+mk('s-m4-10','WRSC','Berrimah','Scotty / Michael / Jeff','','No brake cleaner allowed','customer',4),
+mk('s-m4-11','NT Motorcycles','Berrimah','Dave','','P.O. on delivery from front service desk','customer',4),
+mk('s-m4-12','Holeshot Yamaha','Berrimah','Brett','','','customer',4),
+mk('s-m4-13','NT Electrical','Berrimah','Shane','','P.O. on delivery','customer',4),
+mk('s-m4-14','Darwin Mazda — Carwash','Berrimah','Aiden','0488180285','Email invoice to Aiden for P.O.','customer',4),
+mk('s-m4-15','Darwin Mazda — Used Cars Washbay','Berrimah','Michael','','Email Michael invoice for P.O.','customer',4),
+mk('s-m4-16','Custom Works','Berrimah','Dale','','Calls through order to be delivered','customer',4)]},
+'W4-Tue':{area:'East Arm / Wishart Road',stops:[mk('s-t4-1','City Earthmoving','Wishart Road','Aaron','0418843403','','customer',4),
+mk('s-t4-2','Direct Haul','East Arm','Mark','0428810074','Stock list to check','customer',4),
+mk('s-t4-3','On Site','East Arm','Murray / Chad','0419640066','P.O. on delivery from front office. Stacey 0448136490','customer',4),
+mk('s-t4-4','Haulmark','East Arm','Matty / Kerry','','P.O. on delivery from Kerry','customer',4),
+mk('s-t4-5','Shaws Transport','East Arm','Adam / Lockie','','P.O. note in system','customer',4),
+mk('s-t4-6','Forklift Solutions','East Arm','Edgar / Silke','','','customer',4),
+mk('s-t4-7','Freo Cranes','East Arm','Shaun / Jess','','Email invoice to Courtney & CC Shaun for P.O.','customer',4),
+mk('s-t4-8','Centurion Transport','East Arm','Justin','','Email Justin for P.O. on delivery','customer',4),
+mk('s-t4-9','NightHawk Transport','East Arm','','','P.O. required on delivery','customer',4),
+mk('s-t4-10','TBR','East Arm','Todd / Dave','0437815155','','customer',4),
+mk('s-t4-11','J & T Auto Elec','East Arm','Joel / Tegan','0457253038','Check whiteboard, nut bolt draw, chemical shelf & aerosols cupboard','customer',4),
+mk('s-t4-12','Ezy Quip','East Arm','Warren','0419680751','P.O. on delivery from Warren','customer',4),
+mk('s-t4-13','Northline','East Arm','Lee','','P.O. required on delivery','customer',4),
+mk('s-t4-14','EES','East Arm','Dammo / Chris','','P.O. on delivery from office','customer',4),
+mk('s-t4-15','Ceva','East Arm','','','Sign in at front gate','customer',4),
+mk('s-t4-16','Jolly and Sons','East Arm','Rob','0447737600','P.O. on delivery. Rob 0447737600','customer',4),
+mk('s-t4-17','Fluid Power','East Arm','John','','Orders and P.O. will be called through','customer',4),
+mk('s-t4-18','RDO Equipment','East Arm','Brittney','','See Brittney in office for approval & P.O.','customer',4),
+mk('s-t4-19','Shorelands','East Arm','Jack Hamilton','0419640066','Stacey 0448136490 P.O. on delivery from office','customer',4),
+mk('s-t4-20','LINX East Arm Wharf','East Arm','Corey / Leanne','','Corey for P.O. at workshop','customer',4),
+mk('s-t4-21','MMC','East Arm','Sharon','0407760790','P.O. on delivery','customer',4)]},
+'W4-Wed':{area:'Yarrawonga',stops:[mk('s-w4-1','MDD Mechanical','Yarrawonga','Max / Ali','0437340200','','customer',4),
+mk('s-w4-2','RGM','Yarrawonga','Cameron','','P.O. required on delivery or prior','customer',4),
+mk('s-w4-3','Prestige Auto Elec','Yarrawonga','Shaun / Mick','0409945017','','customer',4),
+mk('s-w4-4','Bridge Toyota PD','Yarrawonga','Deb / Munya','0459734981','Email Tim for P.O. — email Sam delivery docket','customer',4),
+mk('s-w4-5','National Windscreens','Yarrawonga','Glenn / Katie','0448817669','Office 89310687','customer',4),
+mk('s-w4-6','Palmerston Bakery','Yarrawonga','','','Check products down back of bakery shed','customer',4),
+mk('s-w4-7','Coles Motors','Yarrawonga','Peter','89312663','','customer',4),
+mk('s-w4-8','Palmerston Auto Clinic','Yarrawonga','Breedy / Bung / Julie','0412882206','Brian is contact','customer',4),
+mk('s-w4-9','Bridge Toyota Workshop','Yarrawonga','Clint','','P.O. on delivery — email Sam delivery docket','customer',4),
+mk('s-w4-10','Weiry Mechanical','Yarrawonga','Matty','0405842843','','customer',4),
+mk('s-w4-11','Palmerston Rego Centre','Yarrawonga','Cord','','','customer',4),
+mk('s-w4-12','Car Mobile Mechanic','Yarrawonga','Randy / Nuwan','0432664543','45 Georgina Cres','customer',4),
+mk('s-w4-13','Great Northern Automotive','Yarrawonga','James','0467021537','','customer',4),
+mk('s-w4-14','Power Clean NT','Yarrawonga','Leighton','','9 Beresford Road (Chalky\'s Old Shed)','customer',4),
+mk('s-w4-15','Wales Darwin','Yarrawonga','Cameron / Tony','','','customer',4),
+mk('s-w4-16','Arjay\'s','Yarrawonga','Mick','0437814597','Will call through order','customer',4)]},
+'W4-Thu':{area:'Free day',stops:[]},
+'W4-Fri':{area:'Free day',stops:[]},
+}
+};
+const STATE={};
+const MSGS=[{from:'Yoshi',time:'8:30am',body:'City run looking solid today. Bridge PD order coming in.',ld:false},{from:'Steve',time:'9:05am',body:'Berrimah — Police Workshop are out of brake cleaner. Good upsell opportunity.',ld:true}];
+function isFree(rep,rk){const r=ROUTES[rep]&&ROUTES[rep][rk];if(!r)return true;return FREE.some(p=>r.area.includes(p));}
+function getStops(){const r=ROUTES[curRep]&&ROUTES[curRep][curRK];return r?r.stops:[];}
+function getArea(){const r=ROUTES[curRep]&&ROUTES[curRep][curRK];return r?r.area:'';}
+function isOwn(){const v=document.getElementById('repSel').value;return!v||v===curRep;}
+function isCA(s){return s.n&&s.n.toLowerCase().includes('call ahead');}
+function initS(){getStops().forEach(s=>{if(!STATE[s.id])STATE[s.id]={outcomes:[],note:'',val:'',time:null,loc:null,notHere:false,nextNote:'',ref:'',fl:false,flNote:'',cy:s.cycle||4,co:s.contact||'',ph:s.phone||'',status:s.status||'customer',skipReason:'',skipNote:''};});}
+function checkAutoLoc(){const now=new Date();const h=now.getHours();const m=now.getMinutes();const dow=now.getDay();const isWork=dow>=1&&dow<=5&&(h>7||(h===7&&m>=30))&&h<17;const rep=document.getElementById('repSel').value;if(isWork&&rep){if(!locInterval){locInterval=setInterval(()=>sharePos(rep),60000);sharePos(rep);document.getElementById('locDot').className='loc-dot on';document.getElementById('locLbl').textContent='Sharing location';}}else if(locInterval){clearInterval(locInterval);locInterval=null;document.getElementById('locDot').className='loc-dot';document.getElementById('locLbl').textContent='Outside work hours';}}
+function sharePos(rep){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(pos=>{const t=new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});const all=JSON.parse(localStorage.getItem('as_nt_locs')||'{}');all[rep]={lat:pos.coords.latitude,lng:pos.coords.longitude,rep,time:t,area:getArea()};localStorage.setItem('as_nt_locs',JSON.stringify(all));document.getElementById('locLbl').textContent='Sharing · '+t;},()=>{});}
+function updateWeekBadge(){document.getElementById('wpCycle').textContent='Cycle '+TI.cycle;document.getElementById('wpWeek').textContent=curRK.split('-')[0];}
+function updateActiveRK(){
+  const d=new Date(TODAY.getTime()+dayOffset*86400000);
+  const dow=d.getDay();const day=DOW[dow];
+  if(day){const ci=gci(d);const rk='W'+ci.week+'-'+day;if(ROUTES[curRep]&&ROUTES[curRep][rk]){curRK=rk;expandId=null;editId=null;initS();renderAll();}}
+}
+function buildDayNav(){const nav=document.getElementById('dayNav');const sb=nav.querySelector('.sched-btn');nav.innerHTML='';const rep=document.getElementById('repSel').value||curRep;const prevBtn=document.createElement('button');prevBtn.className='day-nav-btn';prevBtn.textContent='‹';prevBtn.onclick=()=>{dayOffset--;buildDayNav();updateActiveRK();};nav.appendChild(prevBtn);const cw=document.createElement('div');cw.className='day-chips';[-1,0,1].forEach(rel=>{const abs=dayOffset+rel;const d=new Date(TODAY.getTime()+abs*86400000);const dow=d.getDay();const day=DOW[dow];let rk=null,area='—',wk='';if(day){const ci=gci(d);rk='W'+ci.week+'-'+day;const rd=ROUTES[rep]&&ROUTES[rep][rk];area=rd?rd.area:'—';wk='W'+ci.week;}const isT=abs===0;const isA=rk===curRK;const lbl=abs===0?'Today':abs===-1?'Yesterday':abs===1?'Tomorrow':(abs<0?Math.abs(abs)+' days ago':'+'+abs+' days');const chip=document.createElement('div');chip.className='day-chip'+(isT?' today':'')+(isA?' act':'');chip.innerHTML=`<div class="dc-day">${lbl}</div><div class="dc-area">${FREE.some(f=>area.includes(f))?'Free':area}</div><div class="dc-date">${fdow(d)} ${fshort(d)}</div><div class="dc-wk">${wk}</div>`;if(rk)chip.onclick=()=>{curRK=rk;expandId=null;editId=null;initS();buildDayNav();renderAll();};cw.appendChild(chip);});nav.appendChild(cw);const nextBtn=document.createElement('button');nextBtn.className='day-nav-btn';nextBtn.textContent='›';nextBtn.onclick=()=>{dayOffset++;buildDayNav();updateActiveRK();};nav.appendChild(nextBtn);nav.appendChild(sb);updateWeekBadge();}
+function buildSchedGrid(){const rep=document.getElementById('repSel').value||curRep;const g=document.getElementById('schedGrid');g.innerHTML='';WEEKS.forEach((w,wi)=>{const wb=document.createElement('div');wb.className='week-block';const wl=document.createElement('div');wl.className='week-lbl';wl.textContent=w;wb.appendChild(wl);const dg=document.createElement('div');dg.className='sched-days';DAYS.forEach((d,di)=>{const rk=w+'-'+d;const rd=ROUTES[rep]&&ROUTES[rep][rk];const area=rd?rd.area:'';const cd=gdc(TI.cycle,wi,di);const isT=cd.getTime()===TODAY.getTime();const isA=rk===curRK;const dd=document.createElement('div');dd.className='sched-day'+(isT?' td':'')+(isA?' act':'');dd.innerHTML=`<div class="sd-name">${d}</div><div class="sd-area">${FREE.some(f=>area.includes(f))?'Free':area}</div>`;dd.onclick=()=>{curRK=rk;expandId=null;initS();buildDayNav();renderAll();sv('run');};dg.appendChild(dd);});wb.appendChild(dg);g.appendChild(wb);});}
+function sv(nm){['run','lb','msg','sched'].forEach(v=>{document.getElementById('pn-'+v).className='panel'+(v===nm?' act':'');document.getElementById('tab-'+v).className='tab'+(v===nm?' act':'');});if(nm==='lb')renderLB();if(nm==='msg')renderMsgs();if(nm==='sched')buildSchedGrid();}
+function repCh(){const r=document.getElementById('repSel').value;if(r){curRep=r;curRK='W1-Mon';expandId=null;editId=null;initS();}buildDayNav();renderAll();checkAutoLoc();}
+function renderAll(){renderBanners();renderStops();updateKPIs();}
+function renderBanners(){const mine=isOwn();const stops=getStops();let html='';const cas=stops.filter(s=>isCA(s));if(cas.length)html+=`<div class="ca-banner"><span>📞</span><span><strong>Call ahead required:</strong> ${cas.map(s=>s.a).join(', ')}</span></div>`;const preps=stops.filter(s=>{const d=STATE[s.id];return d&&d.nextNote&&d.nextNote.trim();});if(preps.length)html+=`<div class="prep-banner"><strong>Prep reminders:</strong> ${preps.map(s=>'<strong>'+s.a+':</strong> '+STATE[s.id].nextNote).join(' · ')}</div>`;if(!mine)html+=`<div class="ro-banner">Viewing ${SLN[curRep]||curRep}'s route — read only</div>`;document.getElementById('banners').innerHTML=html;}
+let touchSrcIdx=null,touchClone=null;
+function onTouchStart(e,idx){touchSrcIdx=idx;const card=e.currentTarget.closest('.sc');const rect=card.getBoundingClientRect();touchClone=card.cloneNode(true);touchClone.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;opacity:.8;z-index:900;pointer-events:none;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2)`;document.body.appendChild(touchClone);card.style.opacity='.3';}
+function onTouchMove(e){if(touchSrcIdx===null)return;e.preventDefault();const t=e.touches[0];if(touchClone){touchClone.style.top=(t.clientY-30)+'px';touchClone.style.left=(t.clientX-80)+'px';}}
+function onTouchEnd(e){if(touchSrcIdx===null)return;if(touchClone){touchClone.remove();touchClone=null;}const t=e.changedTouches[0];const el=document.elementFromPoint(t.clientX,t.clientY);const targetCard=el&&el.closest('.sc');if(targetCard){const cards=Array.from(document.querySelectorAll('.sc'));const toIdx=cards.indexOf(targetCard);if(toIdx>=0&&toIdx!==touchSrcIdx){const stops=getStops();const moved=stops.splice(touchSrcIdx,1)[0];stops.splice(toIdx,0,moved);}}touchSrcIdx=null;renderStops();}
+function rosterLabel(stopId,cy){const rks=[];Object.entries(ROUTES[curRep]||{}).forEach(([rk,rd])=>{if(rd.stops&&rd.stops.some(s=>s.id===stopId))rks.push(rk);});if(rks.length>0){return rks.map(rk=>{const[w,d]=rk.split('-');return w+' '+d;}).join(' & ');}return CYC_LBL[cy]||'Every '+cy+' weeks';}
+function renderStops(){const list=document.getElementById('stopList');list.innerHTML='';const mine=isOwn();const stops=getStops();const ab=document.getElementById('addBtn');const eod=document.getElementById('eodSec');if(ab)ab.style.display=mine?'block':'none';if(eod)eod.style.display=mine?'block':'none';if(!stops.length){list.innerHTML='<div class="empty">'+(isFree(curRep,curRK)?'Free day — rest up or add a cold call':'No stops loaded for this route yet')+'</div>';return;}stops.forEach((s,idx)=>{const d=STATE[s.id]||{};const arrived=!!d.time;const notHere=d.notHere;const op=expandId===s.id;const epOpen=editId===s.id;const stKey=d.status||s.status||'customer';const cy=d.cy||s.cycle||4;const outs=d.outcomes||[];const vis=outs.filter(x=>x!=='skip').length>0;const ski=outs.includes('skip')&&outs.filter(x=>x!=='skip').length===0;const ca=isCA(s);const roster=rosterLabel(s.id,cy);let pb=`<span class="bdg ${ST_CLS[stKey]||'b-cust'}">${ST_LBL[stKey]||stKey}</span>`;if(ca)pb+='<span class="bdg bca">📞</span>';let ob='';if(outs.includes('sold'))ob+='<span class="bdg bsold">🔥 Sale</span>';if(outs.includes('quoted'))ob+='<span class="bdg bq">Quoted</span>';if(outs.includes('demo'))ob+='<span class="bdg bdemo">Demo</span>';if(outs.includes('trial'))ob+='<span class="bdg b-pq">Trial</span>';if(outs.includes('skip'))ob+='<span class="bdg bsk">Skipped</span>';if(d.fl)ob+='<span class="bdg bfl">⚑</span>';const ts=arrived?`<div class="stime">📍 Arrived ${d.time}${d.loc&&d.loc.suburb?' · '+d.loc.suburb:''}</div>`:notHere?'<div class="stime" style="color:var(--ink3)">Not on site</div>':'';const arrBlock=mine&&!arrived&&!notHere?`<div class="arrive-wrap"><div class="aw-title">Mark your arrival</div><div class="aw-sub">Records time and GPS — proof of visit.</div><div class="aw-btns"><button class="btn-here" onclick="doArrive('${s.id}')">📍 I am here</button><button class="btn-nhere" onclick="doNotHere('${s.id}')">Not on site</button></div></div>`:arrived?`<div style="font-size:10px;font-family:var(--m);color:var(--green);margin-bottom:.6rem;font-weight:700">📍 Arrived ${d.time}${d.loc&&d.loc.address?' · '+d.loc.address:''}</div>`:notHere?'<div style="font-size:11px;color:var(--ink3);margin-bottom:.6rem;font-weight:600">Not on site — notes only</div>':'';const epBlock=epOpen&&mine?`<div class="ep"><div class="ep-hdr">Edit details <span class="ep-x" onclick="editId=null;renderStops()">✕</span></div><div class="ep-grid"><div class="ef full"><div class="flbl">Business name</div><input type="text" value="${s.a.replace(/'/g,'&#39;')}" onchange="s.a=this.value"></div><div class="ef full"><div class="flbl">Address</div><input type="text" value="${s.addr.replace(/'/g,'&#39;')}" onchange="s.addr=this.value"></div><div class="ef"><div class="flbl">Contact</div><input type="text" value="${(d.co||s.contact).replace(/'/g,'&#39;')}" onchange="uf('${s.id}','co',this.value)"></div><div class="ef"><div class="flbl">Phone</div><input type="tel" value="${d.ph||s.phone}" onchange="uf('${s.id}','ph',this.value)"></div></div><div class="flbl" style="margin-bottom:.35rem">Visit cycle</div><div class="cyc-btns">${[1,2,4,6,8,12].map(c=>`<button class="cyb${cy===c?' on':''}" onclick="uf('${s.id}','cy',${c});renderStops()">${c===1?'Weekly':c===2?'Fortnightly':c+'w'}</button>`).join('')}</div><button class="ep-save" onclick="editId=null;renderStops();toast('Updated ✓')">Save</button></div>`:'';const stBlock=(arrived||notHere)&&mine?`<div class="cst"><div class="cst-o${stKey==='customer'?' on-cust':''}" onclick="uf('${s.id}','status','customer');renderStops()">Customer</div><div class="cst-o${stKey==='prospect'?' on-pros':''}" onclick="uf('${s.id}','status','prospect');renderStops()">Prospect</div><div class="cst-o${stKey==='cod'?' on-cod':''}" onclick="uf('${s.id}','status','cod');renderStops()">COD</div><div class="cst-o${stKey==='pq'?' on-pq':''}" onclick="uf('${s.id}','status','pq');renderStops()">Pending Quote</div></div>`:'';const ph=d.ph||s.phone||'';const co=d.co||s.contact||'';const mainBlock=(arrived||notHere)?`${epBlock}${stBlock}<div class="roster-tag"><span>🔁</span><span class="rt-text">${roster}</span></div>${s.n?`<div class="bg-note${ca?' ca':''}">${ca?'📞 ':''} ${s.n}</div>`:''}${mine?`${(ph||co)?`<div class="cl">${ph?`<a class="clk ph" href="tel:${ph}">Call ${co||ph}</a>`:`<span style="font-size:13px;font-weight:600;color:var(--ink2);">👤 ${co}</span>`}</div>`:''}<div class="orow"><button class="ob${outs.includes('sold')?' as':''}" onclick="so('${s.id}','sold')">🔥 Sale</button><button class="ob${outs.includes('quoted')?' aq':''}" onclick="so('${s.id}','quoted')">Quoted</button><button class="ob${outs.includes('demo')?' ad':''}" onclick="so('${s.id}','demo')">Demo</button><button class="ob${outs.includes('trial')?' at':''}" onclick="so('${s.id}','trial')">Trial</button><button class="ob${outs.includes('skip')?' ask':''}" onclick="so('${s.id}','skip')">Skip</button></div><div class="skip-box${outs.includes('skip')?' show':''}" id="sk-${s.id}"><div class="skip-title">Why skipped?</div><div class="skip-pills">${SKIP_R.map(r=>`<button class="skp${d.skipReason===r?' on':''}" onclick="setSkip('${s.id}','${r.replace(/'/g,"\'")}')">${r}</button>`).join('')}</div><textarea class="skip-ta" placeholder="Add detail..." onchange="uf('${s.id}','skipNote',this.value)">${d.skipNote||''}</textarea></div><div class="ng"><div><div class="flbl" style="margin-bottom:3px">Today</div><textarea placeholder="What happened..." onchange="uf('${s.id}','note',this.value)">${d.note||''}</textarea></div><div><div class="flbl" style="margin-bottom:3px">Next visit</div><textarea placeholder="What to bring, load..." onchange="uf('${s.id}','nextNote',this.value)">${d.nextNote||''}</textarea></div></div><div class="ref-box"><div class="ref-t"><div class="ref-dot"></div>Ask for referral</div><textarea placeholder="Referral name, business..." onchange="uf('${s.id}','ref',this.value)">${d.ref||''}</textarea></div><div class="ar"><div><div class="flbl" style="margin-bottom:3px">Order A$</div><input class="oi" type="number" min="0" placeholder="0" value="${d.val||''}" onchange="uf('${s.id}','val',this.value);updateKPIs()"></div><button class="fbtn${d.fl?' act':''}" onclick="flg('${s.id}')">${d.fl?'⚑ Flagged':'Flag manager'}</button>${d.fl?`<div style="margin-top:6px"><div style="font-size:10px;font-family:var(--m);text-transform:uppercase;letter-spacing:.4px;color:var(--red);font-weight:700;margin-bottom:3px">What needs flagging?</div><input id="flnote-${s.id}" type="text" value="${d.flNote||''}" placeholder="Describe the issue..." style="width:100%;font-size:13px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--red);background:var(--red-lt);color:var(--ink);font-family:var(--f)" onchange="uf('${s.id}','flNote',this.value)" oninput="uf('${s.id}','flNote',this.value)"></div>`:''}</div>`:'<div style="font-size:12px;color:var(--ink3);font-weight:500">Read only</div>'}`:'' ;const card=document.createElement('div');card.className='sc'+(vis?' done':ski?' skipped':'')+(d.fl?' flagged':'')+(ca?' ca-stop':'')+(op?' open':'');card.draggable=mine;if(mine){card.addEventListener('dragstart',e=>{dragSrcIdx=idx;e.dataTransfer.effectAllowed='move';});card.addEventListener('dragover',e=>e.preventDefault());card.addEventListener('drop',e=>{e.preventDefault();if(dragSrcIdx===null||dragSrcIdx===idx)return;const stops=getStops();const moved=stops.splice(dragSrcIdx,1)[0];stops.splice(idx,0,moved);dragSrcIdx=null;renderStops();});card.addEventListener('dragend',()=>{dragSrcIdx=null;});}card.innerHTML=`<div class="sh" onclick="tog('${s.id}')"><span class="drag-h" ${mine?`ontouchstart="onTouchStart(event,${idx})" ontouchmove="onTouchMove(event)" ontouchend="onTouchEnd(event)"`:''}>⋮⋮</span><div class="snum${vis?' done':d.fl?' fl':''}">${vis?'✓':d.fl?'!':idx+1}</div><div class="si"><div class="sname">${s.a}</div><div class="sarea">${s.addr||getArea()}</div>${ts}</div><div class="sbdg">${pb}${ob}</div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;margin-left:2px">${mine?`<button class="edit-btn" onclick="event.stopPropagation();editId=editId==='${s.id}'?null:'${s.id}';expandId='${s.id}';renderStops()">Edit</button>`:''}<span class="chev">▶</span></div></div><div class="sdet${op?' op':''}">${arrBlock}${mainBlock}</div>`;list.appendChild(card);});}
+function doArrive(id){if(!STATE[id])STATE[id]={};STATE[id].time=new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});STATE[id].notHere=false;toast('Arrival recorded — getting location...');if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`).then(r=>r.json()).then(data=>{const a=data.address||{};STATE[id].loc={lat:pos.coords.latitude.toFixed(5),lng:pos.coords.longitude.toFixed(5),suburb:a.suburb||a.neighbourhood||a.city_district||'',address:(a.road?a.road+', ':'')+( a.suburb||a.city||'')};renderStops();toast('Location captured ✓');}).catch(()=>{STATE[id].loc={lat:pos.coords.latitude.toFixed(5),lng:pos.coords.longitude.toFixed(5),suburb:'',address:''};renderStops();});},()=>renderStops());}else renderStops();updateKPIs();}
+function doNotHere(id){if(!STATE[id])STATE[id]={};STATE[id].notHere=true;renderStops();toast('Marked — notes accessible');}
+function tog(id){expandId=expandId===id?null:id;if(expandId)editId=null;renderStops();}
+function so(id,o){
+  if(!STATE[id])STATE[id]={};
+  if(!STATE[id].time&&!STATE[id].notHere){toast('Tap I am here first');return;}
+  if(!STATE[id].outcomes)STATE[id].outcomes=[];
+  const arr=STATE[id].outcomes;
+  const idx=arr.indexOf(o);
+  if(idx>=0)arr.splice(idx,1);else arr.push(o);
+  if(o==='skip'&&idx<0){STATE[id].outcomes=['skip'];}
+  if(o!=='skip'&&idx<0){const si=arr.indexOf('skip');if(si>=0)arr.splice(si,1);}
+  renderStops();updateKPIs();
+  const hasSale=arr.includes('sold');const hasDemo=arr.includes('demo');
+  if(o==='sold'&&idx<0){
+    salesStreak++;
+    if(hasSale&&hasDemo)celBurnout();
+    else if(salesStreak===3)cel('streak3');
+    else if(salesStreak===5)cel('streak5');
+    else cel('sold');
+  } else if(o==='demo'&&idx<0){
+    if(hasSale&&hasDemo)celBurnout();
+    else{const demos=getStops().filter(s=>STATE[s.id]&&STATE[s.id].outcomes&&STATE[s.id].outcomes.includes('demo')).length;if(demos>=5)cel('demo5');else cel('demo');}
+  } else if(o==='sold'&&idx>=0){salesStreak=Math.max(0,salesStreak-1);}
+}
+function celBurnout(){
+  launchConfetti();
+  const car=document.createElement('div');
+  car.style.cssText='position:fixed;bottom:30%;left:-120px;font-size:52px;z-index:1001;animation:burnout 1.2s cubic-bezier(.25,.46,.45,.94) forwards;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))';
+  car.textContent='\uD83D\uDE9B';
+  const smoke=document.createElement('div');
+  smoke.style.cssText='position:fixed;bottom:28%;left:-80px;font-size:28px;z-index:1000;animation:smoke 1.2s ease-out forwards;pointer-events:none;opacity:0';
+  smoke.textContent='\uD83D\uDCA8\uD83D\uDCA8\uD83D\uDCA8';
+  if(!document.getElementById('burnout-style')){const st=document.createElement('style');st.id='burnout-style';st.textContent='@keyframes burnout{0%{left:-120px;transform:scaleX(-1)}60%{left:110%;transform:scaleX(-1) rotate(-2deg)}100%{left:120%;transform:scaleX(-1)}}@keyframes smoke{0%{opacity:0;left:10%}30%{opacity:.9}60%{opacity:.6;left:60%}100%{opacity:0;left:100%}}';document.head.appendChild(st);}
+  document.body.appendChild(car);document.body.appendChild(smoke);
+  toast('\uD83D\uDD25 Sale + Demo \u2014 BURNOUT!');
+  setTimeout(()=>{car.remove();smoke.remove();},1400);
+}
+function setSkip(id,r){if(!STATE[id])STATE[id]={};STATE[id].skipReason=STATE[id].skipReason===r?'':r;renderStops();}
+function uf(id,f,v){if(!STATE[id])STATE[id]={};STATE[id][f]=v;if(f==='nextNote')renderBanners();}
+function flg(id){
+  if(!STATE[id])STATE[id]={};
+  STATE[id].fl=!STATE[id].fl;
+  if(!STATE[id].fl){STATE[id].flNote='';renderStops();return;}
+  renderStops();
+  setTimeout(()=>{const fn=document.getElementById('flnote-'+id);if(fn)fn.focus();},50);
+}
+function updateKPIs(){const stops=getStops();let s=0,inv=0,d=0,q=0,tot=0,ct=0;stops.forEach(st=>{const dd=STATE[st.id];if(!dd||!dd.outcomes||dd.outcomes.length===0)return;const oo=dd.outcomes;if(oo.includes('skip')&&oo.length===1)return;s++;if(oo.includes('sold')){inv++;if(dd.val){tot+=parseFloat(dd.val);ct++;}}if(oo.includes('demo'))d++;if(oo.includes('quoted'))q++;});const t=20;const pct=Math.min(100,Math.round(s/t*100));document.getElementById('kS').textContent=s+'/'+stops.length;document.getElementById('kI').textContent=inv;document.getElementById('kD').textContent=d;document.getElementById('kQ').textContent=q;document.getElementById('kA').textContent=ct>0?'A$'+Math.round(tot/ct):'—';document.getElementById('pFill').style.width=pct+'%';document.getElementById('pFill').style.background=pct>=100?'#6EE7B7':pct>=60?'#FCD34D':'#FCA5A5';document.getElementById('pLbl').textContent=s+' of '+t+' stops'+(pct>=100?' — target smashed! 🎯':'');if(pct>=100&&s===t)cel('target');}
+function renderLB(){const me=document.getElementById('repSel').value||curRep;const data=[{k:'Yoshi',n:'Yoshi',a:'City / Airport / Winnellie',st:16,inv:5,dm:2,aov:320},{k:'Steve',n:'Steve',a:'Berrimah / East Arm / Yarrawonga',st:19,inv:7,dm:3,aov:410}];const sc=r=>r.st+r.inv*3+r.dm*2;const sorted=[...data].sort((a,b)=>sc(b)-sc(a));const mx={st:Math.max(...sorted.map(r=>r.st)),inv:Math.max(...sorted.map(r=>r.inv)),dm:Math.max(...sorted.map(r=>r.dm))};document.getElementById('lbCards').innerHTML=sorted.map((r,i)=>`<div class="lb-card${r.k===me?' me':''}" onclick="${r.k===me?'cel("top")':''}"><div class="lb-rank ${['rk1','rk2'][i]}">#${i+1}</div><div class="lb-name">${r.n}</div><div class="lb-area">${r.a}</div><div class="lb-bars"><div class="lb-br"><span class="lb-bl">Stops</span><div class="lb-bt"><div class="lb-bf" style="width:${Math.round(r.st/mx.st*100)}%;background:#6EE7B7"></div></div><span class="lb-bv">${r.st}</span></div><div class="lb-br"><span class="lb-bl">Sales</span><div class="lb-bt"><div class="lb-bf" style="width:${Math.round(r.inv/mx.inv*100)}%;background:#93C5FD"></div></div><span class="lb-bv">${r.inv}</span></div><div class="lb-br"><span class="lb-bl">Demos</span><div class="lb-bt"><div class="lb-bf" style="width:${Math.round(r.dm/mx.dm*100)}%;background:#FCD34D"></div></div><span class="lb-bv">${r.dm}</span></div></div><div class="lb-tot">AOV: <strong>A$${r.aov}</strong> · Score: <strong>${sc(r)}</strong></div></div>`).join('');}
+function renderMsgs(){document.getElementById('msgList').innerHTML=MSGS.map(m=>`<div class="msg-card${m.ld?' lead':''}"><div class="msg-hdr"><span class="msg-from">${m.from}</span><span class="msg-time">${m.time}</span>${m.ld?'<span class="msg-tag">Lead</span>':''}</div><div class="msg-body">${m.body}</div></div>`).join('');}
+function sendMsg(ld){const rep=document.getElementById('repSel').value;if(!rep){toast('Select your name first');return;}const txt=document.getElementById('msgIn').value.trim();if(!txt){toast('Enter a message');return;}MSGS.push({from:SLN[rep]||rep,time:new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}),body:txt,ld});document.getElementById('msgIn').value='';renderMsgs();toast(ld?'Lead tip sent':'Message sent');}
+function showMod(){document.getElementById('modw').classList.add('op');setTimeout(()=>document.getElementById('mNm').focus(),100);}
+function hideMod(){document.getElementById('modw').classList.remove('op');}
+function addStop(){const nm=document.getElementById('mNm').value.trim();if(!nm){toast('Enter a business name');return;}const id='c-'+Date.now();const stop=mk(id,nm,document.getElementById('mAd').value.trim(),document.getElementById('mCo').value.trim(),document.getElementById('mPh').value.trim(),document.getElementById('mNo').value.trim(),document.getElementById('mSt').value,parseInt(document.getElementById('mCy').value));if(!ROUTES[curRep][curRK])ROUTES[curRep][curRK]={area:'Custom',stops:[]};ROUTES[curRep][curRK].stops.push(stop);STATE[id]={outcomes:[],note:'',val:'',time:null,loc:null,notHere:false,nextNote:'',ref:'',fl:false,flNote:'',cy:stop.cycle,co:stop.contact,ph:stop.phone,status:stop.status,skipReason:'',skipNote:''};hideMod();['mNm','mAd','mCo','mPh','mNo'].forEach(x=>document.getElementById(x).value='');renderStops();updateKPIs();toast('Stop added');}
+function subDay(){const rep=document.getElementById('repSel').value;if(!rep){toast('Select your name first');return;}const stops=getStops();let s=0,inv=0,dm=0,q=0,tot=0,ct=0;const dets=[],flags=[],refs=[],skips=[];stops.forEach(st=>{const d=STATE[st.id];if(!d||!d.outcomes||d.outcomes.length===0)return;const oo=d.outcomes;const isSkipOnly=oo.includes('skip')&&oo.length===1;if(!isSkipOnly)s++;if(oo.includes('sold')){inv++;if(d.val){tot+=parseFloat(d.val);ct++;}}if(oo.includes('demo'))dm++;if(oo.includes('quoted'))q++;if(!isSkipOnly)dets.push(st.a+' — '+oo.filter(x=>x!=='skip').join(', ')+(d.note?' | '+d.note:''));if(d.fl)flags.push(st.a+(d.flNote?' — '+d.flNote:''));if(d.ref&&d.ref.trim())refs.push(st.a+': '+d.ref);if(oo.includes('skip'))skips.push(st.a+' — '+(d.skipReason||'No reason given'));});const aov=ct>0?'A$'+Math.round(tot/ct):'n/a';const lines=['**Autosmart NT — End of Day Report**','**'+ffull(TODAY)+' | '+getArea()+' | Cycle '+TI.cycle+' '+curRK.split('-')[0]+'**','','**Rep:** '+(SLN[rep]||rep),'','**KPIs**','Stops: '+s+'/'+stops.length+'  |  Sales: '+inv+'  |  Demos: '+dm+'  |  Quotes: '+q+'  |  AOV: '+aov,''];if(dets.length){lines.push('**Stops logged**');dets.forEach(d=>lines.push('• '+d));lines.push('');}if(skips.length){lines.push('**Skipped**');skips.forEach(sk=>lines.push('• '+sk));lines.push('');}if(flags.length){lines.push('**Manager flags**');flags.forEach(f=>lines.push('• '+f));lines.push('');}if(refs.length){lines.push('**Referrals**');refs.forEach(r=>lines.push('• '+r));lines.push('');}const notes=document.getElementById('eodN').value;const cbs=document.getElementById('eodC').value;if(notes)lines.push('**Notes**',notes,'');if(cbs)lines.push('**Call backs**',cbs,'');lines.push('_Autosmart Digital Run Sheet v5 — NT_');navigator.clipboard.writeText(lines.join('\n')).catch(()=>{});toast('Copied — paste into Teams');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standalone;
+if(isIOS)document.getElementById('inst').classList.add('vis');
+const todayDow=TODAY.getDay();curRK='W'+TI.week+'-'+(DOW[todayDow]||'Mon');
+initS();buildDayNav();renderAll();
+setTimeout(checkAutoLoc,1500);setInterval(checkAutoLoc,300000);
+</script>
+</body>
+</html>
